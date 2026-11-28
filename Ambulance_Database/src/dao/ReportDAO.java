@@ -1,0 +1,55 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package dao;
+
+import db.DBConnection;
+import java.sql.*;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ReportDAO {
+
+    public List<String[]> requestsByBarangay(LocalDate from, LocalDate to,
+            String brgy, String kind, String state, int minCount) throws SQLException {
+
+        StringBuilder sql = new StringBuilder(
+            "SELECT brgycode, MIN(brgyname) AS brgyname, reqtype, reqstat, COUNT(*) AS cnt "
+          + "FROM requests WHERE received >= ? AND received < ?");
+
+        List<Object> params = new ArrayList<>();
+        params.add(Timestamp.valueOf(from.atStartOfDay()));
+        params.add(Timestamp.valueOf(to.plusDays(1).atStartOfDay()));   
+
+        if (brgy != null)  { sql.append(" AND brgycode = ?"); params.add(brgy); }
+        if (kind != null)  { sql.append(" AND reqtype = ?");  params.add(kind); }
+        if (state != null) { sql.append(" AND reqstat = ?");  params.add(state); }
+
+        sql.append(" GROUP BY brgycode, reqtype, reqstat HAVING COUNT(*) >= ?");
+        params.add(minCount);
+        sql.append(" ORDER BY cnt DESC, brgycode, reqtype, reqstat");
+
+        List<String[]> rows = new ArrayList<>();
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql.toString())) {
+
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    rows.add(new String[]{
+                        rs.getString("brgycode"),
+                        rs.getString("brgyname"),
+                        rs.getString("reqtype"),
+                        rs.getString("reqstat"),
+                        String.valueOf(rs.getInt("cnt"))
+                    });
+                }
+            }
+        }
+        return rows;
+    }
+}

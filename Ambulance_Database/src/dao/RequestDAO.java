@@ -1,0 +1,184 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package dao;
+
+import db.DBConnection;
+import model.Request;
+import java.sql.*;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+public class RequestDAO {
+
+    // CREATE
+    public boolean insert(Request r) throws SQLException {
+        String sql = "INSERT INTO requests (req_no, reqtype, received, caller, phone, patref, "
+                   + "pickup, dest, brgycode, brgyname, reqstat, apptat, apptref, incdtype, callref, remarks) "
+                   + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+
+            ps.setString(1, r.getReqNo());
+            ps.setString(2, r.getReqType());
+            ps.setTimestamp(3, Timestamp.valueOf(r.getReceived()));
+            ps.setString(4, r.getCaller());
+            ps.setString(5, r.getPhone());
+            ps.setString(6, r.getPatRef());
+            ps.setString(7, r.getPickup());
+            ps.setString(8, r.getDest());
+            ps.setString(9, r.getBrgyCode());
+            ps.setString(10, r.getBrgyName());
+            ps.setString(11, r.getReqStat());
+            ps.setTimestamp(12, r.getApptAt() == null ? null : Timestamp.valueOf(r.getApptAt()));
+            ps.setString(13, r.getApptRef());
+            ps.setString(14, r.getIncdType());
+            ps.setString(15, r.getCallRef());
+            ps.setString(16, r.getRemarks());
+
+            return ps.executeUpdate() == 1;
+        }
+    }
+
+    // helper: one DB row -> one Request object
+    private Request mapRow(ResultSet rs) throws SQLException {
+        Request r = new Request();
+        r.setReqNo(rs.getString("req_no"));
+        r.setReqType(rs.getString("reqtype"));
+        r.setReceived(rs.getTimestamp("received").toLocalDateTime());
+        r.setCaller(rs.getString("caller"));
+        r.setPhone(rs.getString("phone"));
+        r.setPatRef(rs.getString("patref"));
+        r.setPickup(rs.getString("pickup"));
+        r.setDest(rs.getString("dest"));
+        r.setBrgyCode(rs.getString("brgycode"));
+        r.setBrgyName(rs.getString("brgyname"));
+        r.setReqStat(rs.getString("reqstat"));
+        Timestamp appt = rs.getTimestamp("apptat");
+        r.setApptAt(appt == null ? null : appt.toLocalDateTime());
+        r.setApptRef(rs.getString("apptref"));
+        r.setIncdType(rs.getString("incdtype"));
+        r.setCallRef(rs.getString("callref"));
+        r.setRemarks(rs.getString("remarks"));
+        return r;
+    }
+
+    // READ
+    public Request findById(String reqNo) throws SQLException {
+        String sql = "SELECT * FROM requests WHERE req_no = ?";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, reqNo);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapRow(rs) : null;
+            }
+        }
+    }
+
+    public List<String> findContext(String reqNo) throws SQLException {
+        List<String> lines = new ArrayList<>();
+        try (Connection c = DBConnection.getConnection()) {
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT res_no, amb_no, resstat FROM reservations WHERE req_no = ? ORDER BY planfrom")) {
+                ps.setString(1, reqNo);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next())
+                        lines.add("Reservation " + rs.getString(1) + " | Ambulance " + rs.getString(2) + " | " + rs.getString(3));
+                }
+            }
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT dep_no, amb_no, depstat FROM deployments WHERE req_no = ? ORDER BY assigned")) {
+                ps.setString(1, reqNo);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next())
+                        lines.add("Deployment " + rs.getString(1) + " | Ambulance " + rs.getString(2) + " | " + rs.getString(3));
+                }
+            }
+        }
+        return lines;
+    }
+
+    // SEARCH / LIST
+    public List<Request> search(String reqNo, String caller, String patRef, String pickup,
+                                String brgy, String kind, String state,
+                                LocalDate from, LocalDate to) throws SQLException {
+        StringBuilder sql = new StringBuilder("SELECT * FROM requests WHERE 1=1");
+        List<Object> params = new ArrayList<>();
+
+        if (reqNo  != null) { sql.append(" AND req_no = ?");    params.add(reqNo); }
+        if (caller != null) { sql.append(" AND caller LIKE ?"); params.add("%" + caller + "%"); }
+        if (patRef != null) { sql.append(" AND patref = ?");    params.add(patRef); }
+        if (pickup != null) { sql.append(" AND pickup LIKE ?"); params.add("%" + pickup + "%"); }
+        if (brgy   != null) { sql.append(" AND brgycode = ?");  params.add(brgy); }
+        if (kind   != null) { sql.append(" AND reqtype = ?");   params.add(kind); }
+        if (state  != null) { sql.append(" AND reqstat = ?");   params.add(state); }
+        if (from   != null) { sql.append(" AND received >= ?"); params.add(Timestamp.valueOf(from.atStartOfDay())); }
+        if (to     != null) { sql.append(" AND received < ?");  params.add(Timestamp.valueOf(to.plusDays(1).atStartOfDay())); }
+
+        sql.append(" ORDER BY received DESC, req_no");
+
+        List<Request> out = new ArrayList<>();
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql.toString())) {
+            for (int i = 0; i < params.size(); i++) ps.setObject(i + 1, params.get(i));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) out.add(mapRow(rs));
+            }
+        }
+        return out;
+    }
+
+    // UPDATE
+    public boolean update(Request r) throws SQLException {
+        // Only "permitted corrections": req_no, kind, and received are never changed
+        String sql = "UPDATE requests SET caller=?, phone=?, patref=?, pickup=?, dest=?, "
+                   + "brgycode=?, brgyname=?, reqstat=?, remarks=? WHERE req_no=?";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, r.getCaller());
+            ps.setString(2, r.getPhone());
+            ps.setString(3, r.getPatRef());
+            ps.setString(4, r.getPickup());
+            ps.setString(5, r.getDest());
+            ps.setString(6, r.getBrgyCode());
+            ps.setString(7, r.getBrgyName());
+            ps.setString(8, r.getReqStat());
+            ps.setString(9, r.getRemarks());
+            ps.setString(10, r.getReqNo());
+            return ps.executeUpdate() == 1;
+        }
+    }
+
+    public boolean hasActiveDeployment(String reqNo) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM deployments WHERE req_no=? "
+                   + "AND depstat IN ('Assigned','EnRoute','AtPickup')";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, reqNo);
+            try (ResultSet rs = ps.executeQuery()) { rs.next(); return rs.getInt(1) > 0; }
+        }
+    }
+
+    // DELETE
+    public int countDependents(String reqNo) throws SQLException {
+        String sql = "SELECT (SELECT COUNT(*) FROM reservations WHERE req_no=?) "
+                   + "     + (SELECT COUNT(*) FROM deployments  WHERE req_no=?)";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, reqNo);
+            ps.setString(2, reqNo);
+            try (ResultSet rs = ps.executeQuery()) { rs.next(); return rs.getInt(1); }
+        }
+    }
+
+    public boolean delete(String reqNo) throws SQLException {
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement("DELETE FROM requests WHERE req_no=?")) {
+            ps.setString(1, reqNo);
+            return ps.executeUpdate() == 1;
+        }
+    }
+}
