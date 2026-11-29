@@ -119,6 +119,7 @@ public class ReservationCLI {
                     r.getPlanFrom().toString().replace('T', ' '),
                     r.getPlanTo().toString().replace('T', ' '),
                     r.getResStat(), r.getRemarks() == null ? "" : r.getRemarks());
+                    System.out.println(list.size() + " result(s).");
         } catch (java.sql.SQLException e) { System.out.println("Database error: " + e.getMessage()); }
     }
 
