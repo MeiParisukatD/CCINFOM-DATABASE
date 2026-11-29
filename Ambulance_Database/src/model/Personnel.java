@@ -5,9 +5,13 @@
 package model;
 
 import java.time.LocalDate;
+import model.enums.JobRole;
+import model.enums.StaffStatus;
 
 public class Personnel {
-    private String perNo, lastName, firstName, jobRole, canDrive, canAttnd, baseCode, baseName, staffst;
+    private String perNo, lastName, firstName, canDrive, canAttnd, baseCode, baseName;
+    private JobRole jobRole;
+    private StaffStatus staffst;
     private LocalDate regDate;
 
     public String getPerNo() {
@@ -34,11 +38,11 @@ public class Personnel {
         this.firstName = firstName;
     }
 
-    public String getJobRole() {
+    public JobRole getJobRole() {
         return this.jobRole;
     }
 
-    public void setJobRole(String jobRole) {
+    public void setJobRole(JobRole jobRole) {
         this.jobRole = jobRole;
     }
 
@@ -74,11 +78,11 @@ public class Personnel {
         this.baseName = baseName;
     }
 
-    public String getStaffst() {
+    public StaffStatus getStaffst() {
         return this.staffst;
     }
 
-    public void setStaffst(String staffst) {
+    public void setStaffst(StaffStatus staffst) {
         this.staffst = staffst;
     }
 
