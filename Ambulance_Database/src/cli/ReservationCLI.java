@@ -76,7 +76,8 @@ public class ReservationCLI {
             System.out.println("Current: " + r.getPlanFrom() + " to " + r.getPlanTo());
             var from = askDateTime("New planned start: ");
             var to   = askDateTime("New planned end: ");
-            report(dao.updateTimes(no, from, to, askOptional("Remarks (Enter to skip): ")), "Updated.");
+            report(dao.updateTimes(no, from, to, askOptional("Remarks (Enter to skip): "),
+                    r.getPlanFrom(), r.getPlanTo(), r.getRemarks()), "Updated.");
         } catch (java.sql.SQLException e) { System.out.println("Database error: " + e.getMessage()); }
     }
 
@@ -152,7 +153,7 @@ public class ReservationCLI {
             System.out.println("Invalid choice.");
         }
     }
-        private LocalDate askOptionalDate(String label) {
+    private LocalDate askOptionalDate(String label) {
         while (true) {
             String s = askOptional(label);
             if (s == null) return null;
@@ -160,7 +161,6 @@ public class ReservationCLI {
             catch (Exception e) { System.out.println("Use yyyy-MM-dd."); }
         }
     }
-
     private String askOptionalChoice(String title, String[] options) {
         while (true) {
             System.out.println(title + " (Enter to skip):");

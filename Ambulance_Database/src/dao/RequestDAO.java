@@ -1,4 +1,4 @@
-/*
+ /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
@@ -132,12 +132,14 @@ public class RequestDAO {
     }
 
     // UPDATE
-    public boolean update(Request r) throws SQLException {
-        // Only "permitted corrections": req_no, kind, and received are never changed
+    public boolean update(Request r, Request original) throws SQLException {
         String sql = "UPDATE requests SET caller=?, phone=?, patref=?, pickup=?, dest=?, "
-                   + "brgycode=?, brgyname=?, reqstat=?, remarks=? WHERE req_no=?";
+                   + "brgycode=?, brgyname=?, reqstat=?, remarks=? "
+                   + "WHERE req_no=? AND caller<=>? AND phone<=>? AND patref<=>? AND pickup<=>? "
+                   + "AND dest<=>? AND brgycode<=>? AND brgyname<=>? AND reqstat<=>? AND remarks<=>?";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
+            // new values
             ps.setString(1, r.getCaller());
             ps.setString(2, r.getPhone());
             ps.setString(3, r.getPatRef());
@@ -147,7 +149,17 @@ public class RequestDAO {
             ps.setString(7, r.getBrgyName());
             ps.setString(8, r.getReqStat());
             ps.setString(9, r.getRemarks());
+            // which record
             ps.setString(10, r.getReqNo());
+            ps.setString(11, original.getCaller());
+            ps.setString(12, original.getPhone());
+            ps.setString(13, original.getPatRef());
+            ps.setString(14, original.getPickup());
+            ps.setString(15, original.getDest());
+            ps.setString(16, original.getBrgyCode());
+            ps.setString(17, original.getBrgyName());
+            ps.setString(18, original.getReqStat());
+            ps.setString(19, original.getRemarks());
             return ps.executeUpdate() == 1;
         }
     }

@@ -13,6 +13,7 @@ import java.util.Scanner;
 public class RequestCLI {
     private final Scanner in = new Scanner(System.in);
     private final RequestDAO dao = new RequestDAO();
+
     private static final String[] STATES = {"Pending", "Accepted", "InService", "Completed", "Cancelled"};
 
     // CREATE
@@ -135,6 +136,7 @@ public class RequestCLI {
         try {
             Request r = dao.findById(no);
             if (r == null) { System.out.println("No request with that number."); return; }
+            Request original = dao.findById(no);
             printRequest(r);
             System.out.println("\nPress Enter to keep the current value.");
 
@@ -156,7 +158,12 @@ public class RequestCLI {
                 }
                 r.setReqStat(newState);
             }
-            System.out.println(dao.update(r) ? "Updated." : "Nothing updated.");
+            if (dao.update(r, original)) {
+                System.out.println("Updated.");
+            } else {
+                System.out.println("Not saved: this request was changed or removed by someone else "
+                        + "after you opened it. Open it again and redo your change.");
+            }
         } catch (java.sql.SQLException e) {
             System.out.println("Database error: " + e.getMessage());
         }
@@ -191,13 +198,13 @@ public class RequestCLI {
     private String ask(String label) {
         String s;
         do { System.out.print(label); s = in.nextLine().trim(); }
-        while (s.isEmpty());
+        while (s.isEmpty());                       // required: keep asking
         return s;
     }
     private String askOptional(String label) {
         System.out.print(label);
         String s = in.nextLine().trim();
-        return s.isEmpty() ? null : s;
+        return s.isEmpty() ? null : s;             // blank becomes NULL
     }
     private LocalDateTime askDateTime(String label) {
         while (true) {

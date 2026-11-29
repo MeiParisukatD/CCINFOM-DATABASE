@@ -147,8 +147,7 @@ public class ReservationDAO {
         return out;
     }
 
-    // CANCEL / SUPERSEDE / UPDATE / DELETE  (each returns null if OK)
-
+    // CANCEL / SUPERSEDE / UPDATE / DELETE
     public String cancel(String resNo) throws SQLException {
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(
@@ -172,7 +171,7 @@ public class ReservationDAO {
                         return "Old booking must be Reserved and belong to the same request.";
                     }
                 }
-                String err = insertInTx(c, newR);
+                String err = insertInTx(c, newR);   // old one is no longer 'Reserved', so this passes
                 if (err != null) { c.rollback(); return err; }
                 c.commit();
                 return null;
@@ -180,18 +179,27 @@ public class ReservationDAO {
         }
     }
 
-    public String updateTimes(String resNo, LocalDateTime from, LocalDateTime to, String remarks) throws SQLException {
+    public String updateTimes(String resNo, LocalDateTime from, LocalDateTime to, String remarks,
+                              LocalDateTime oldFrom, LocalDateTime oldTo, String oldRemarks) throws SQLException {
         if (!to.isAfter(from)) return "Planned end must be later than planned start.";
         try (Connection c = DBConnection.getConnection()) {
             c.setAutoCommit(false);
             try {
                 String amb;
                 try (PreparedStatement ps = c.prepareStatement(
-                        "SELECT amb_no, resstat FROM reservations WHERE res_no=? FOR UPDATE")) {
+                        "SELECT amb_no, resstat, planfrom, planto, remarks FROM reservations WHERE res_no=? FOR UPDATE")) {
                     ps.setString(1, resNo);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (!rs.next()) { c.rollback(); return "Reservation not found."; }
                         if (!"Reserved".equals(rs.getString(2))) { c.rollback(); return "Only Reserved bookings can be edited."; }
+                        boolean unchanged =
+                                rs.getTimestamp(3).toLocalDateTime().equals(oldFrom)
+                             && rs.getTimestamp(4).toLocalDateTime().equals(oldTo)
+                             && java.util.Objects.equals(rs.getString(5), oldRemarks);
+                        if (!unchanged) {
+                            c.rollback();
+                            return "Another user changed this reservation after you opened it. Open it again and retry.";
+                        }
                         amb = rs.getString(1);
                     }
                 }
