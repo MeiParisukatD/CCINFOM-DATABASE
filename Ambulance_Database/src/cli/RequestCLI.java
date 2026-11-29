@@ -8,6 +8,8 @@ import dao.RequestDAO;
 import model.Request;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Scanner;
 
 public class RequestCLI {
@@ -15,40 +17,42 @@ public class RequestCLI {
     private final RequestDAO dao = new RequestDAO();
 
     private static final String[] STATES = {"Pending", "Accepted", "InService", "Completed", "Cancelled"};
+    private static final String PHONE_PATTERN = "[0-9+()\\- ]{7,20}";
 
     // CREATE
     public void createRequest() {
-        Request r = new Request();
-        r.setReqNo(ask("Request no. (e.g. RQ-2026-90001): "));
-
-        String kind = "";
-        while (!kind.equals("Scheduled") && !kind.equals("Emergency")) {
-            kind = ask("Kind (Scheduled / Emergency): ");
-        }
-        r.setReqType(kind);
-
-        r.setReceived(askDateTime("Received (yyyy-MM-ddTHH:mm, e.g. 2026-11-28T09:30): "));
-        r.setCaller(ask("Caller: "));
-        r.setPhone(askOptional("Phone (Enter to skip): "));
-        r.setPatRef(ask("Transport reference: "));
-        r.setPickup(ask("Pickup: "));
-        r.setDest(askOptional("Destination (Enter to skip): "));
-        r.setBrgyCode(ask("Barangay code: "));
-        r.setBrgyName(ask("Barangay name: "));
-        r.setReqStat("Pending");   // new requests always start Pending
-
-        if (kind.equals("Scheduled")) {
-            r.setApptAt(askDateTime("Appointment (yyyy-MM-ddTHH:mm): "));
-            r.setApptRef(ask("Appointment reference: "));
-        } else {
-            r.setIncdType(askChoice("Incident type",
-                new String[]{"RoadIncident", "MedicalTransport", "InjuryReport", "Assistance", "Other"}));
-            r.setCallRef(ask("Call reference: "));
-        }
-        r.setRemarks(askOptional("Remarks (Enter to skip): "));
-
         try {
-            System.out.println(dao.insert(r) ? "Saved!" : "Nothing saved.");
+            System.out.println("\nThe request number is assigned automatically when you save.");
+            Request r = new Request();
+            String kind = askChoice("Kind", new String[]{"Scheduled", "Emergency"});
+            r.setReqType(kind);
+
+            r.setReceived(askReceived());
+            r.setCaller(ask("Caller: "));
+            r.setPhone(askPhone("Phone (Enter to skip): "));
+            r.setPatRef(ask("Transport reference: "));
+            r.setPickup(ask("Pickup: "));
+            r.setDest(askOptional("Destination (Enter to skip): "));
+            String[] brgy = askBarangay();
+            r.setBrgyCode(brgy[0]);
+            r.setBrgyName(brgy[1]);
+            r.setReqStat("Pending");   // new requests always start Pending
+
+            if (kind.equals("Scheduled")) {
+                r.setApptAt(askAppointment(r.getReceived()));
+                r.setApptRef(ask("Appointment reference: "));
+            } else {
+                r.setIncdType(askChoice("Incident type",
+                    new String[]{"RoadIncident", "MedicalTransport", "InjuryReport", "Assistance", "Other"}));
+                r.setCallRef(ask("Call reference: "));
+            }
+            r.setRemarks(askOptional("Remarks (Enter to skip): "));
+
+            System.out.println("\n--- Please check ---");
+            printRequest(r);
+            if (!yes("Save this request? (y/n): ")) { System.out.println("Not saved."); return; }
+
+            System.out.println(dao.insert(r) ? "Saved as " + r.getReqNo() + "." : "Nothing saved.");
         } catch (java.sql.SQLException e) {
             System.out.println("Database error: " + e.getMessage());
         }
@@ -71,17 +75,17 @@ public class RequestCLI {
     }
 
     private void printRequest(Request r) {
-        System.out.println("Request no.   : " + r.getReqNo());
+        System.out.println("Request no.   : " + (r.getReqNo() == null ? "(assigned on save)" : r.getReqNo()));
         System.out.println("Kind          : " + r.getReqType());
         System.out.println("State         : " + r.getReqStat());
-        System.out.println("Received      : " + r.getReceived());
+        System.out.println("Received      : " + fmt(r.getReceived()));
         System.out.println("Caller        : " + r.getCaller() + "  Phone: " + nz(r.getPhone()));
         System.out.println("Transport ref : " + r.getPatRef());
         System.out.println("Pickup        : " + r.getPickup());
         System.out.println("Destination   : " + nz(r.getDest()));
         System.out.println("Barangay      : " + r.getBrgyCode() + " - " + r.getBrgyName());
         if (r.getReqType().equals("Scheduled")) {
-            System.out.println("Appointment   : " + r.getApptAt() + "  Ref: " + r.getApptRef());
+            System.out.println("Appointment   : " + fmt(r.getApptAt()) + "  Ref: " + r.getApptRef());
         } else {
             System.out.println("Incident type : " + r.getIncdType() + "  Call ref: " + r.getCallRef());
         }
@@ -89,6 +93,8 @@ public class RequestCLI {
     }
 
     private String nz(String s) { return s == null ? "(none)" : s; }   // null -> readable text
+
+    private String fmt(LocalDateTime t) { return t == null ? "(none)" : t.toString().replace('T', ' '); }
 
     // SEARCH / LIST
     public void searchRequests() {
@@ -141,12 +147,15 @@ public class RequestCLI {
             System.out.println("\nPress Enter to keep the current value.");
 
             r.setCaller(keep("Caller", r.getCaller()));
-            r.setPhone(keep("Phone", r.getPhone()));
+            r.setPhone(keepPhone("Phone", r.getPhone()));
             r.setPatRef(keep("Transport ref", r.getPatRef()));
             r.setPickup(keep("Pickup", r.getPickup()));
             r.setDest(keep("Destination", r.getDest()));
-            r.setBrgyCode(keep("Barangay code", r.getBrgyCode()));
-            r.setBrgyName(keep("Barangay name", r.getBrgyName()));
+            if (yes("Change barangay? (y/n, Enter = no): ")) {
+                String[] brgy = askBarangay();
+                r.setBrgyCode(brgy[0]);
+                r.setBrgyName(brgy[1]);
+            }
             r.setRemarks(keep("Remarks", r.getRemarks()));
 
             String newState = askOptionalChoice("New state", STATES);
@@ -154,6 +163,11 @@ public class RequestCLI {
                 if ((newState.equals("Cancelled") || newState.equals("Pending"))
                         && dao.hasActiveDeployment(no)) {
                     System.out.println("Blocked: this request has an active deployment.");
+                    return;
+                }
+                if (newState.equals("Cancelled") && dao.hasReservedBooking(no)) {
+                    System.out.println("Blocked: this request has a Reserved booking. "
+                            + "Cancel or supersede the booking first.");
                     return;
                 }
                 r.setReqStat(newState);
@@ -175,6 +189,14 @@ public class RequestCLI {
         return s.isEmpty() ? current : s;
     }
 
+    private String keepPhone(String label, String current) {
+        while (true) {
+            String s = keep(label, current);
+            if (s == null || s.equals(current) || s.matches(PHONE_PATTERN)) return s;
+            System.out.println("Phone should have 7-20 characters: digits, spaces, +, -, ( ).");
+        }
+    }
+
     // DELETE
     public void deleteRequest() {
         String no = ask("Request no. to delete: ");
@@ -184,13 +206,69 @@ public class RequestCLI {
                 System.out.println("Cannot delete: it has reservations or deployments. Cancel it instead.");
                 return;
             }
-            String yn = ask("Delete " + no + " permanently? (y/n): ");
-            if (yn.equalsIgnoreCase("y"))
+            if (yes("Delete " + no + " permanently? (y/n): "))
                 System.out.println(dao.delete(no) ? "Deleted." : "Nothing deleted.");
             else
                 System.out.println("Cancelled.");
         } catch (java.sql.SQLException e) {
             System.out.println("Database error: " + e.getMessage());
+        }
+    }
+
+    // GUIDED INPUT (each field is checked as soon as it is typed)
+    private LocalDateTime askReceived() {
+        LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);
+        while (true) {
+            LocalDateTime t = askDateTimeDefault(
+                "Received (Enter = now " + fmt(now) + ", or yyyy-MM-ddTHH:mm): ", now);
+            if (t.isAfter(LocalDateTime.now())) {
+                System.out.println("Received time cannot be in the future.");
+                continue;
+            }
+            return t;
+        }
+    }
+
+    private LocalDateTime askAppointment(LocalDateTime received) {
+        while (true) {
+            LocalDateTime t = askDateTime("Appointment (yyyy-MM-ddTHH:mm): ");
+            if (t.isBefore(received)) {
+                System.out.println("Appointment cannot be before the request was received (" + fmt(received) + ").");
+                continue;
+            }
+            return t;
+        }
+    }
+
+    private String askPhone(String label) {
+        while (true) {
+            String s = askOptional(label);
+            if (s == null || s.matches(PHONE_PATTERN)) return s;
+            System.out.println("Phone should have 7-20 characters: digits, spaces, +, -, ( ).");
+        }
+    }
+
+    // pick from the barangays already in the register, so a code never gets two different names
+    private String[] askBarangay() throws java.sql.SQLException {
+        List<String[]> list = dao.barangays();
+        while (true) {
+            System.out.println("Barangay:");
+            for (int i = 0; i < list.size(); i++)
+                System.out.println("  " + (i + 1) + ". " + list.get(i)[0] + " - " + list.get(i)[1]);
+            int other = list.size() + 1;
+            System.out.println("  " + other + ". New barangay (enter code and name)");
+            int n = askNumber("Choose: ", 1, other);
+            if (n < other) return list.get(n - 1);
+
+            String code = ask("New barangay code: ");
+            String existing = null;
+            for (String[] b : list)
+                if (b[0].equalsIgnoreCase(code)) existing = b[0] + " - " + b[1];
+            if (existing != null) {
+                System.out.println("That code already exists (" + existing + "). Choose it from the list.");
+                continue;
+            }
+            return new String[]{code, ask("New barangay name: ")};
         }
     }
 
@@ -206,10 +284,32 @@ public class RequestCLI {
         String s = in.nextLine().trim();
         return s.isEmpty() ? null : s;             // blank becomes NULL
     }
+    private boolean yes(String label) {
+        System.out.print(label);
+        return in.nextLine().trim().equalsIgnoreCase("y");
+    }
+    private int askNumber(String label, int min, int max) {
+        while (true) {
+            try {
+                int n = Integer.parseInt(ask(label));
+                if (n >= min && n <= max) return n;
+            } catch (NumberFormatException ignored) {}
+            System.out.println("Enter a number from " + min + " to " + max + ".");
+        }
+    }
     private LocalDateTime askDateTime(String label) {
         while (true) {
             try { return LocalDateTime.parse(ask(label)); }
-            catch (Exception e) { System.out.println("Invalid format, try again."); }
+            catch (Exception e) { System.out.println("Invalid format. Use yyyy-MM-ddTHH:mm, e.g. 2026-11-28T09:30."); }
+        }
+    }
+    private LocalDateTime askDateTimeDefault(String label, LocalDateTime def) {
+        while (true) {
+            String s = askOptional(label);
+            if (s == null && def != null) return def;
+            if (s == null) continue;
+            try { return LocalDateTime.parse(s); }
+            catch (Exception e) { System.out.println("Invalid format. Use yyyy-MM-ddTHH:mm, e.g. 2026-11-28T09:30."); }
         }
     }
     private LocalDate askOptionalDate(String label) {

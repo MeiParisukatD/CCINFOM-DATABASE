@@ -1,4 +1,4 @@
- /*
+/*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
@@ -13,34 +13,65 @@ import java.util.List;
 
 public class RequestDAO {
 
-    // CREATE
+    // NUMBER GENERATION
+    // Next number = highest existing sequence + 1, e.g. RQ-2026-00844.
+    // Sequences of 90000 and above (old manual test records) are ignored.
+    private String nextReqNo(Connection c) throws SQLException {
+        String sql = "SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX(req_no,'-',-1) AS UNSIGNED)),0) "
+                   + "FROM requests WHERE req_no REGEXP '^RQ-[0-9]{4}-[0-9]{5}$' "
+                   + "AND CAST(SUBSTRING_INDEX(req_no,'-',-1) AS UNSIGNED) < 90000";
+        try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            return String.format("RQ-%d-%05d", LocalDate.now().getYear(), rs.getInt(1) + 1);
+        }
+    }
+
+    // CREATE (the request number is generated here and stored back into r)
     public boolean insert(Request r) throws SQLException {
         String sql = "INSERT INTO requests (req_no, reqtype, received, caller, phone, patref, "
                    + "pickup, dest, brgycode, brgyname, reqstat, apptat, apptref, incdtype, callref, remarks) "
                    + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-
-            ps.setString(1, r.getReqNo());
-            ps.setString(2, r.getReqType());
-            ps.setTimestamp(3, Timestamp.valueOf(r.getReceived()));
-            ps.setString(4, r.getCaller());
-            ps.setString(5, r.getPhone());
-            ps.setString(6, r.getPatRef());
-            ps.setString(7, r.getPickup());
-            ps.setString(8, r.getDest());
-            ps.setString(9, r.getBrgyCode());
-            ps.setString(10, r.getBrgyName());
-            ps.setString(11, r.getReqStat());
-            ps.setTimestamp(12, r.getApptAt() == null ? null : Timestamp.valueOf(r.getApptAt()));
-            ps.setString(13, r.getApptRef());
-            ps.setString(14, r.getIncdType());
-            ps.setString(15, r.getCallRef());
-            ps.setString(16, r.getRemarks());
-
-            return ps.executeUpdate() == 1;
+        for (int attempt = 1; attempt <= 5; attempt++) {
+            try (Connection c = DBConnection.getConnection()) {
+                r.setReqNo(nextReqNo(c));
+                try (PreparedStatement ps = c.prepareStatement(sql)) {
+                    ps.setString(1, r.getReqNo());
+                    ps.setString(2, r.getReqType());
+                    ps.setTimestamp(3, Timestamp.valueOf(r.getReceived()));
+                    ps.setString(4, r.getCaller());
+                    ps.setString(5, r.getPhone());
+                    ps.setString(6, r.getPatRef());
+                    ps.setString(7, r.getPickup());
+                    ps.setString(8, r.getDest());
+                    ps.setString(9, r.getBrgyCode());
+                    ps.setString(10, r.getBrgyName());
+                    ps.setString(11, r.getReqStat());
+                    ps.setTimestamp(12, r.getApptAt() == null ? null : Timestamp.valueOf(r.getApptAt()));
+                    ps.setString(13, r.getApptRef());
+                    ps.setString(14, r.getIncdType());
+                    ps.setString(15, r.getCallRef());
+                    ps.setString(16, r.getRemarks());
+                    return ps.executeUpdate() == 1;
+                } catch (SQLException e) {
+                    // 1062 = duplicate key: another user took this number a moment ago, so try the next one
+                    if (e.getErrorCode() != 1062) throw e;
+                }
+            }
         }
+        throw new SQLException("Could not allocate a request number. Please try again.");
+    }
+
+    // barangays already in use: {code, name}, for the pick list
+    public List<String[]> barangays() throws SQLException {
+        List<String[]> out = new ArrayList<>();
+        String sql = "SELECT brgycode, MIN(brgyname) FROM requests GROUP BY brgycode ORDER BY brgycode";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) out.add(new String[]{rs.getString(1), rs.getString(2)});
+        }
+        return out;
     }
 
     // helper: one DB row -> one Request object
@@ -167,6 +198,15 @@ public class RequestDAO {
     public boolean hasActiveDeployment(String reqNo) throws SQLException {
         String sql = "SELECT COUNT(*) FROM deployments WHERE req_no=? "
                    + "AND depstat IN ('Assigned','EnRoute','AtPickup')";
+        try (Connection c = DBConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, reqNo);
+            try (ResultSet rs = ps.executeQuery()) { rs.next(); return rs.getInt(1) > 0; }
+        }
+    }
+
+    public boolean hasReservedBooking(String reqNo) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM reservations WHERE req_no=? AND resstat='Reserved'";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, reqNo);
