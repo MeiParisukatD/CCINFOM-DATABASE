@@ -52,7 +52,8 @@ public class RequestCLI {
             printRequest(r);
             if (!yes("Save this request? (y/n): ")) { System.out.println("Not saved."); return; }
 
-            System.out.println(dao.insert(r) ? "Saved as " + r.getReqNo() + "." : "Nothing saved.");
+            String err = dao.create(r);
+            System.out.println(err == null ? "Saved as " + r.getReqNo() + "." : "Rejected: " + err);
         } catch (java.sql.SQLException e) {
             System.out.println("Database error: " + e.getMessage());
         }
@@ -159,25 +160,10 @@ public class RequestCLI {
             r.setRemarks(keep("Remarks", r.getRemarks()));
 
             String newState = askOptionalChoice("New state", STATES);
-            if (newState != null) {
-                if ((newState.equals("Cancelled") || newState.equals("Pending"))
-                        && dao.hasActiveDeployment(no)) {
-                    System.out.println("Blocked: this request has an active deployment.");
-                    return;
-                }
-                if (newState.equals("Cancelled") && dao.hasReservedBooking(no)) {
-                    System.out.println("Blocked: this request has a Reserved booking. "
-                            + "Cancel or supersede the booking first.");
-                    return;
-                }
-                r.setReqStat(newState);
-            }
-            if (dao.update(r, original)) {
-                System.out.println("Updated.");
-            } else {
-                System.out.println("Not saved: this request was changed or removed by someone else "
-                        + "after you opened it. Open it again and redo your change.");
-            }
+            if (newState != null) r.setReqStat(newState);
+
+            String err = dao.updateChecked(r, original);
+            System.out.println(err == null ? "Updated." : "Rejected: " + err);
         } catch (java.sql.SQLException e) {
             System.out.println("Database error: " + e.getMessage());
         }
@@ -201,14 +187,12 @@ public class RequestCLI {
     public void deleteRequest() {
         String no = ask("Request no. to delete: ");
         try {
-            if (dao.findById(no) == null) { System.out.println("No request with that number."); return; }
-            if (dao.countDependents(no) > 0) {
-                System.out.println("Cannot delete: it has reservations or deployments. Cancel it instead.");
-                return;
-            }
-            if (yes("Delete " + no + " permanently? (y/n): "))
-                System.out.println(dao.delete(no) ? "Deleted." : "Nothing deleted.");
-            else
+            String blocker = dao.deleteBlocker(no);
+            if (blocker != null) { System.out.println(blocker); return; }
+            if (yes("Delete " + no + " permanently? (y/n): ")) {
+                String err = dao.deleteChecked(no);
+                System.out.println(err == null ? "Deleted." : "Rejected: " + err);
+            } else
                 System.out.println("Cancelled.");
         } catch (java.sql.SQLException e) {
             System.out.println("Database error: " + e.getMessage());

@@ -8,6 +8,7 @@ import db.DBConnection;
 import model.Request;
 import java.sql.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -203,6 +204,81 @@ public class RequestDAO {
             ps.setString(1, reqNo);
             try (ResultSet rs = ps.executeQuery()) { rs.next(); return rs.getInt(1) > 0; }
         }
+    }
+
+    // SHARED RULES (used by both the console and the GUI; each returns an error message, or null if OK)
+    private static final String PHONE_PATTERN = "[0-9+()\\- ]{7,20}";
+    private static final String PHONE_MSG = "Phone should have 7-20 characters: digits, spaces, +, -, ( ).";
+
+    private static boolean blank(String s) { return s == null || s.trim().isEmpty(); }
+
+    public String validateNew(Request r) {
+        boolean sched = "Scheduled".equals(r.getReqType());
+        if (!sched && !"Emergency".equals(r.getReqType())) return "Choose Scheduled or Emergency.";
+        if (r.getReceived() == null) return "Received time is required.";
+
+        List<String> missing = new ArrayList<>();
+        if (blank(r.getCaller())) missing.add("caller");
+        if (blank(r.getPatRef())) missing.add("transport reference");
+        if (blank(r.getPickup())) missing.add("pickup");
+        if (blank(r.getBrgyCode()) || blank(r.getBrgyName())) missing.add("barangay");
+        if (sched) {
+            if (r.getApptAt() == null) missing.add("appointment time");
+            if (blank(r.getApptRef())) missing.add("appointment reference");
+        } else {
+            if (blank(r.getIncdType())) missing.add("incident type");
+            if (blank(r.getCallRef())) missing.add("call reference");
+        }
+        if (!missing.isEmpty()) return "Required fields left empty: " + String.join(", ", missing) + ".";
+
+        if (r.getReceived().isAfter(LocalDateTime.now())) return "Received time cannot be in the future.";
+        if (r.getPhone() != null && !r.getPhone().matches(PHONE_PATTERN)) return PHONE_MSG;
+        if (sched && r.getApptAt().isBefore(r.getReceived()))
+            return "Appointment cannot be before the request was received.";
+        return null;
+    }
+
+    // validate, clear the fields that do not apply to the kind, set Pending, save
+    public String create(Request r) throws SQLException {
+        String err = validateNew(r);
+        if (err != null) return err;
+        if ("Scheduled".equals(r.getReqType())) { r.setIncdType(null); r.setCallRef(null); }
+        else { r.setApptAt(null); r.setApptRef(null); }
+        r.setReqStat("Pending");
+        return insert(r) ? null : "Nothing was saved.";
+    }
+
+    public String updateChecked(Request r, Request original) throws SQLException {
+        List<String> missing = new ArrayList<>();
+        if (blank(r.getCaller())) missing.add("caller");
+        if (blank(r.getPatRef())) missing.add("transport reference");
+        if (blank(r.getPickup())) missing.add("pickup");
+        if (!missing.isEmpty()) return "Required fields left empty: " + String.join(", ", missing) + ".";
+        if (r.getPhone() != null && !r.getPhone().matches(PHONE_PATTERN)) return PHONE_MSG;
+        if (!java.util.Objects.equals(r.getReqStat(), original.getReqStat())) {
+            String ns = r.getReqStat();
+            if (("Cancelled".equals(ns) || "Pending".equals(ns)) && hasActiveDeployment(r.getReqNo()))
+                return "This request has an active deployment.";
+            if ("Cancelled".equals(ns) && hasReservedBooking(r.getReqNo()))
+                return "This request has a Reserved booking. Cancel or supersede the booking first.";
+        }
+        return update(r, original) ? null
+            : "Not saved: this request was changed or removed by someone else after you opened it. "
+            + "Open it again and redo your change.";
+    }
+
+    // null = this request may be deleted
+    public String deleteBlocker(String reqNo) throws SQLException {
+        if (findById(reqNo) == null) return "No request with that number.";
+        if (countDependents(reqNo) > 0)
+            return "Cannot delete: it has reservations or deployments. Cancel it instead.";
+        return null;
+    }
+
+    public String deleteChecked(String reqNo) throws SQLException {
+        String b = deleteBlocker(reqNo);
+        if (b != null) return b;
+        return delete(reqNo) ? null : "Nothing deleted.";
     }
 
     public boolean hasReservedBooking(String reqNo) throws SQLException {
