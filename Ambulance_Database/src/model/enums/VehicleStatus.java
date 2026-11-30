@@ -7,7 +7,8 @@ package model.enums;
 public enum VehicleStatus {
 
     OPERATIONAL("Operational"),
-    UNDER_REPAIR("Under Repair"),
+    RESTRICTED("Restricted"),
+    MAINTENANCE("Maintenance"),
     RETIRED("Retired");
 
     private final String databaseValue;
@@ -21,7 +22,6 @@ public enum VehicleStatus {
     }
 
     public static VehicleStatus fromDatabase(String value) {
-
         for (VehicleStatus status : values()) {
             if (status.databaseValue.equals(value)) {
                 return status;

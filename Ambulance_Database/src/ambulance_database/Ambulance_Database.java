@@ -6,6 +6,7 @@ package ambulance_database;
 
 import cli.ReportCLI;
 import cli.RequestCLI;
+import cli.AmbulanceCLI;
 import cli.ReservationCLI;
 import java.util.Scanner;
 
@@ -14,17 +15,20 @@ public class Ambulance_Database {
         Scanner in = new Scanner(System.in);
         RequestCLI requests = new RequestCLI();
         ReservationCLI reservations = new ReservationCLI();
+        AmbulanceCLI ambulances = new AmbulanceCLI();
         while (true) {
             System.out.println("\n=== AMBULANCE SYSTEM ===");
             System.out.println("1. Requests");
             System.out.println("2. Reservations");
-            System.out.println("3. Report 1");
+            System.out.println("3. Ambulances");
+            System.out.println("4. Report 1");
             System.out.println("0. Exit");
             System.out.print("Choose: ");
             switch (in.nextLine().trim()) {
                 case "1" -> requestMenu(in, requests);
                 case "2" -> reservations.menu();
-                case "3" -> new ReportCLI().report1();
+                case "3" -> ambulances.menu();
+                case "4" -> new ReportCLI().report1();
                 case "0" -> { return; }
                 default -> System.out.println("Invalid choice.");
             }
