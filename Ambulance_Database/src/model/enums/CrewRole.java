@@ -32,5 +32,4 @@ public enum CrewRole {
         }
         throw new IllegalArgumentException("Unknown CrewRole" + val);
     }
-    
 }
