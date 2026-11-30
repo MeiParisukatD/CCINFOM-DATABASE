@@ -1,0 +1,3 @@
+db.url=jdbc:mysql://localhost:3306/G16_ambulance?serverTimezone=Asia/Manila
+db.user=root
+db.password=Eff6ljjz811xk
