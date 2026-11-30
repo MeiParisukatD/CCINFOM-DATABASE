@@ -4,6 +4,15 @@
  */
 package gui;
 
+import dao.ReservationDAO;
+import model.Reservation;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.JSpinner;
+import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
 /**
  *
  * @author rhian
@@ -14,7 +23,40 @@ public class ReservationPanel extends javax.swing.JPanel {
      * Creates new form ReservationPanel
      */
     public ReservationPanel() {
-        initComponents();
+        initComponents();initComponents();
+        DateUtil.setupDate(spnFrom);
+        DateUtil.setupDate(spnTo);
+        cmbState.setModel(new javax.swing.DefaultComboBoxModel<>(
+                new String[]{"(any)", "Reserved", "Used", "Cancelled", "Superseded"}));
+        tblReservations.setModel(new DefaultTableModel(
+                new Object[]{"RES_NO", "REQ_NO", "AMB_NO", "BOOKED", "PLAN FROM", "PLAN TO", "STATE", "REMARKS"}, 0) {
+            @Override
+            public boolean isCellEditable(int r, int c) {
+                return false;
+            }
+        });
+        int[] w = {130, 130, 90, 130, 130, 130, 90, 220};
+        for (int i = 0; i < w.length; i++)
+            tblReservations.getColumnModel().getColumn(i).setPreferredWidth(w[i]);
+    }
+    
+    private final ReservationDAO resDao = new ReservationDAO();
+
+    private static String blankToNull(String s) {
+        return s == null || s.trim().isEmpty() ? null : s.trim();
+    }
+
+    private void msg(String m) {
+        JOptionPane.showMessageDialog(this, m);
+    }
+
+    private String selectedResNo() {
+        int row = tblReservations.getSelectedRow();
+        if (row < 0) {
+            msg("Select a booking first.");
+            return null;
+        }
+        return (String) tblReservations.getValueAt(row, 0);
     }
 
     /**
@@ -26,19 +68,414 @@ public class ReservationPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jPanel1 = new javax.swing.JPanel();
+        jPanel2 = new javax.swing.JPanel();
+        btnView = new javax.swing.JButton();
+        btnEdit = new javax.swing.JButton();
+        btnNew = new javax.swing.JButton();
+        btnDelete = new javax.swing.JButton();
+        btnSupersede = new javax.swing.JButton();
+        btnCancelRes = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblReservations = new javax.swing.JTable();
+        jPanel3 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        txtReqNo = new javax.swing.JTextField();
+        txtResNo = new javax.swing.JTextField();
+        txtAmbNo = new javax.swing.JTextField();
+        cmbState = new javax.swing.JComboBox<>();
+        chkFrom = new javax.swing.JCheckBox();
+        chkTo = new javax.swing.JCheckBox();
+        btnSearch = new javax.swing.JButton();
+        spnFrom = new javax.swing.JSpinner();
+        spnTo = new javax.swing.JSpinner();
+        jLabel5 = new javax.swing.JLabel();
+
+        btnView.setText("View Details");
+        btnView.addActionListener(this::btnViewActionPerformed);
+
+        btnEdit.setText("Edit");
+        btnEdit.addActionListener(this::btnEditActionPerformed);
+
+        btnNew.setText("New");
+        btnNew.addActionListener(this::btnNewActionPerformed);
+
+        btnDelete.setText("Delete");
+        btnDelete.addActionListener(this::btnDeleteActionPerformed);
+
+        btnSupersede.setText("Supersede");
+        btnSupersede.addActionListener(this::btnSupersedeActionPerformed);
+
+        btnCancelRes.setText("Cancel Booking");
+        btnCancelRes.addActionListener(this::btnCancelResActionPerformed);
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGap(16, 16, 16)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(btnNew, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(btnCancelRes, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(btnEdit, javax.swing.GroupLayout.DEFAULT_SIZE, 85, Short.MAX_VALUE)
+                    .addComponent(btnSupersede, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnDelete)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 151, Short.MAX_VALUE)
+                .addComponent(btnView)
+                .addGap(42, 42, 42))
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGap(61, 61, 61)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnView)
+                    .addComponent(btnNew)
+                    .addComponent(btnEdit)
+                    .addComponent(btnDelete))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnCancelRes)
+                    .addComponent(btnSupersede))
+                .addContainerGap(38, Short.MAX_VALUE))
+        );
+
+        tblReservations.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane1.setViewportView(tblReservations);
+
+        jLabel1.setText("Request No.");
+
+        jLabel2.setText("Reservation No.");
+
+        jLabel3.setText("Ambulance No.");
+
+        cmbState.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "(any)", "Pending", "Accepted", "InService", "Completed", "Cancelled" }));
+
+        chkFrom.setText("Planned From");
+        chkFrom.addActionListener(this::chkFromActionPerformed);
+
+        chkTo.setText("Planned To");
+
+        btnSearch.setText("Search");
+        btnSearch.addActionListener(this::btnSearchActionPerformed);
+
+        jLabel5.setText("State");
+
+        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
+        jPanel3.setLayout(jPanel3Layout);
+        jPanel3Layout.setHorizontalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGap(203, 203, 203)
+                .addComponent(jLabel5)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(cmbState, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 54, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtReqNo, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addComponent(chkFrom)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(spnFrom, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addGap(54, 54, 54)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addComponent(chkTo)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(spnTo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnSearch)
+                        .addContainerGap())
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtResNo, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 45, Short.MAX_VALUE)
+                        .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtAmbNo, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(10, 10, 10))))
+        );
+        jPanel3Layout.setVerticalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1)
+                    .addComponent(jLabel2)
+                    .addComponent(jLabel3)
+                    .addComponent(txtReqNo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtResNo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtAmbNo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(cmbState, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel5))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 18, Short.MAX_VALUE)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(chkFrom)
+                    .addComponent(chkTo)
+                    .addComponent(btnSearch)
+                    .addComponent(spnFrom, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(spnTo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+        );
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 608, Short.MAX_VALUE)
+            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(jPanel1Layout.createSequentialGroup()
+                    .addGap(0, 11, Short.MAX_VALUE)
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(0, 11, Short.MAX_VALUE)))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addContainerGap(144, Short.MAX_VALUE)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(128, 128, 128))
+            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(jPanel1Layout.createSequentialGroup()
+                    .addGap(0, 0, Short.MAX_VALUE)
+                    .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(427, 427, 427)
+                    .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(0, 0, Short.MAX_VALUE)))
+        );
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGap(0, 608, Short.MAX_VALUE)
+            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(layout.createSequentialGroup()
+                    .addGap(0, 0, Short.MAX_VALUE)
+                    .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(0, 0, Short.MAX_VALUE)))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGap(0, 699, Short.MAX_VALUE)
+            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(layout.createSequentialGroup()
+                    .addGap(0, 0, Short.MAX_VALUE)
+                    .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGap(0, 0, Short.MAX_VALUE)))
         );
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnViewActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnViewActionPerformed
+        String no = selectedResNo();
+        if (no == null) {
+            return;
+        }
+        try {
+            Reservation r = resDao.findById(no);
+            if (r == null) {
+                msg("That booking no longer exists.");
+                return;
+            }
+            StringBuilder sb = new StringBuilder();
+            sb.append("Reservation ").append(r.getResNo()).append(" | ").append(r.getResStat())
+                    .append("\nBooked at: ").append(DateUtil.fmt(r.getBookedAt()))
+                    .append("\nPlanned: ").append(DateUtil.fmt(r.getPlanFrom()))
+                    .append(" to ").append(DateUtil.fmt(r.getPlanTo()))
+                    .append("\nRemarks: ").append(r.getRemarks() == null ? "(none)" : r.getRemarks()).append("\n");
+            for (String line : resDao.findContext(no)) {
+                sb.append('\n').append(line);
+            }
+            msg(sb.toString());
+        } catch (java.sql.SQLException e) {
+            msg("Database error: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btnViewActionPerformed
+
+    private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
+        String no = selectedResNo();
+        if (no == null) {
+            return;
+        }
+        try {
+            Reservation r = resDao.findById(no);
+            if (r == null) {
+                msg("That booking no longer exists.");
+                return;
+            }
+            if (!"Reserved".equals(r.getResStat())) {
+                msg("Only Reserved bookings can be edited (this one is " + r.getResStat() + ").");
+                return;
+            }
+            JSpinner sf = DateUtil.newDateTimeSpinner(r.getPlanFrom());
+            JSpinner st = DateUtil.newDateTimeSpinner(r.getPlanTo());
+            JTextField tf = new JTextField(r.getRemarks() == null ? "" : r.getRemarks(), 20);
+            Object[] form = {"Planned start", sf, "Planned end", st, "Remarks", tf};
+            if (JOptionPane.showConfirmDialog(this, form, "Edit " + no,
+                    JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) {
+                return;
+            }
+            LocalDateTime from = DateUtil.toLdt(sf), to = DateUtil.toLdt(st);
+            if (!to.isAfter(from)) {
+                msg("Planned end must be later than the planned start.");
+                return;
+            }
+            if (resDao.hasConflict(r.getAmbNo(), from, to, no)) {
+                msg("Ambulance " + r.getAmbNo() + " already has a commitment overlapping that window.");
+                return;
+            }
+            String err = resDao.updateTimes(no, from, to, blankToNull(tf.getText()),
+                    r.getPlanFrom(), r.getPlanTo(), r.getRemarks());
+            msg(err == null ? "Updated." : "Rejected: " + err);
+            btnSearchActionPerformed(null);
+        } catch (java.sql.SQLException e) {
+            msg("Database error: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btnEditActionPerformed
+
+    private void btnNewActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNewActionPerformed
+        if (BookingDialog.showDialog(this, null)) btnSearchActionPerformed(null);
+    }//GEN-LAST:event_btnNewActionPerformed
+
+    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        String no = selectedResNo();
+        if (no == null) {
+            return;
+        }
+        if (JOptionPane.showConfirmDialog(this, "Delete " + no + " permanently?", "Confirm",
+                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            String err = resDao.delete(no);
+            msg(err == null ? "Deleted." : "Rejected: " + err);
+            btnSearchActionPerformed(null);
+        } catch (java.sql.SQLException e) {
+            msg("Database error: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btnDeleteActionPerformed
+
+    private void chkFromActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_chkFromActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_chkFromActionPerformed
+
+    private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
+        LocalDate from = chkFrom.isSelected() ? DateUtil.toLocalDate(spnFrom) : null;
+        LocalDate to = chkTo.isSelected() ? DateUtil.toLocalDate(spnTo) : null;
+        if (from != null && to != null && from.isAfter(to)) {
+            msg("Start date cannot be after end date.");
+            return;
+        }
+        String state = cmbState.getSelectedIndex() == 0 ? null : (String) cmbState.getSelectedItem();
+        try {
+            List<Reservation> list = resDao.search(blankToNull(txtResNo.getText()),
+                    blankToNull(txtReqNo.getText()), blankToNull(txtAmbNo.getText()), from, to, state);
+            DefaultTableModel tm = (DefaultTableModel) tblReservations.getModel();
+            tm.setRowCount(0);
+            for (Reservation r : list) {
+                tm.addRow(new Object[]{r.getResNo(), r.getReqNo(), r.getAmbNo(),
+                    DateUtil.fmt(r.getBookedAt()), DateUtil.fmt(r.getPlanFrom()), DateUtil.fmt(r.getPlanTo()),
+                    r.getResStat(), r.getRemarks() == null ? "" : r.getRemarks()});
+            }
+            if (list.isEmpty()) {
+                msg("No reservations match those filters.");
+            }
+        } catch (java.sql.SQLException e) {
+            msg("Database error: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btnSearchActionPerformed
+
+    private void btnSupersedeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSupersedeActionPerformed
+        String no = selectedResNo();
+        if (no == null) {
+            return;
+        }
+        try {
+            Reservation old = resDao.findById(no);
+            if (old == null) {
+                msg("That booking no longer exists.");
+                return;
+            }
+            if (!"Reserved".equals(old.getResStat())) {
+                msg("Only a Reserved booking can be superseded (this one is " + old.getResStat() + ").");
+                return;
+            }
+            if (BookingDialog.showDialog(this, old)) {
+                btnSearchActionPerformed(null);
+            }
+        } catch (java.sql.SQLException e) {
+            msg("Database error: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btnSupersedeActionPerformed
+
+    private void btnCancelResActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelResActionPerformed
+        String no = selectedResNo();
+        if (no == null) {
+            return;
+        }
+        if (JOptionPane.showConfirmDialog(this, "Cancel booking " + no + "?", "Confirm",
+                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            String err = resDao.cancel(no);
+            msg(err == null ? "Cancelled." : "Rejected: " + err);
+            btnSearchActionPerformed(null);
+        } catch (java.sql.SQLException e) {
+            msg("Database error: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btnCancelResActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnCancelRes;
+    private javax.swing.JButton btnDelete;
+    private javax.swing.JButton btnEdit;
+    private javax.swing.JButton btnNew;
+    private javax.swing.JButton btnSearch;
+    private javax.swing.JButton btnSupersede;
+    private javax.swing.JButton btnView;
+    private javax.swing.JCheckBox chkFrom;
+    private javax.swing.JCheckBox chkTo;
+    private javax.swing.JComboBox<String> cmbState;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JSpinner spnFrom;
+    private javax.swing.JSpinner spnTo;
+    private javax.swing.JTable tblReservations;
+    private javax.swing.JTextField txtAmbNo;
+    private javax.swing.JTextField txtReqNo;
+    private javax.swing.JTextField txtResNo;
     // End of variables declaration//GEN-END:variables
 }

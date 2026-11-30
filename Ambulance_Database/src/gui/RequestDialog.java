@@ -80,6 +80,8 @@ public class RequestDialog extends javax.swing.JDialog {
                 rdoScheduled.setSelected(true);
                 cmbState.setSelectedItem("Pending");
                 cmbState.setEnabled(false);
+                cmbBrgy.setSelectedIndex(-1);
+                cmbIncd.setSelectedIndex(-1);
             } else {
                 original = requestDao.findById(r.getReqNo());
                 setTitle("Edit request " + r.getReqNo());
@@ -178,10 +180,10 @@ public class RequestDialog extends javax.swing.JDialog {
         rdoEmergency.setText("Emergency");
         rdoEmergency.addActionListener(this::rdoEmergencyActionPerformed);
 
-        cmbIncd.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { " ", "RoadIncident", "MedicalTransport", "InjuryReport", "Assistance", "Other" }));
+        cmbIncd.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "RoadIncident", "MedicalTransport", "InjuryReport", "Assistance", "Other" }));
         cmbIncd.addActionListener(this::cmbIncdActionPerformed);
 
-        cmbState.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { " ", "Pending", "Accepted", "InService", "Completed ", "Cancelled" }));
+        cmbState.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pending", "Accepted", "InService", "Completed ", "Cancelled" }));
 
         btnSave.setText("Save");
         btnSave.addActionListener(this::btnSaveActionPerformed);

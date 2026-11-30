@@ -273,13 +273,12 @@
     <Component class="javax.swing.JComboBox" name="cmbIncd">
       <Properties>
         <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-          <StringArray count="6">
-            <StringItem index="0" value=" "/>
-            <StringItem index="1" value="RoadIncident"/>
-            <StringItem index="2" value="MedicalTransport"/>
-            <StringItem index="3" value="InjuryReport"/>
-            <StringItem index="4" value="Assistance"/>
-            <StringItem index="5" value="Other"/>
+          <StringArray count="5">
+            <StringItem index="0" value="RoadIncident"/>
+            <StringItem index="1" value="MedicalTransport"/>
+            <StringItem index="2" value="InjuryReport"/>
+            <StringItem index="3" value="Assistance"/>
+            <StringItem index="4" value="Other"/>
           </StringArray>
         </Property>
       </Properties>
@@ -295,13 +294,12 @@
     <Component class="javax.swing.JComboBox" name="cmbState">
       <Properties>
         <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-          <StringArray count="6">
-            <StringItem index="0" value=" "/>
-            <StringItem index="1" value="Pending"/>
-            <StringItem index="2" value="Accepted"/>
-            <StringItem index="3" value="InService"/>
-            <StringItem index="4" value="Completed "/>
-            <StringItem index="5" value="Cancelled"/>
+          <StringArray count="5">
+            <StringItem index="0" value="Pending"/>
+            <StringItem index="1" value="Accepted"/>
+            <StringItem index="2" value="InService"/>
+            <StringItem index="3" value="Completed "/>
+            <StringItem index="4" value="Cancelled"/>
           </StringArray>
         </Property>
       </Properties>

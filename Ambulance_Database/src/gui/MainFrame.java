@@ -17,6 +17,7 @@ public class MainFrame extends javax.swing.JFrame {
      */
     public MainFrame() {
         initComponents();
+        setExtendedState(java.awt.Frame.MAXIMIZED_BOTH);
     }
 
     /**
@@ -39,7 +40,7 @@ public class MainFrame extends javax.swing.JFrame {
         reportPanel1.setLayout(reportPanel1Layout);
         reportPanel1Layout.setHorizontalGroup(
             reportPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 559, Short.MAX_VALUE)
+            .addGap(0, 608, Short.MAX_VALUE)
         );
         reportPanel1Layout.setVerticalGroup(
             reportPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -48,18 +49,6 @@ public class MainFrame extends javax.swing.JFrame {
 
         jTabbedPane1.addTab("Report", reportPanel1);
         jTabbedPane1.addTab("Request", requestPanel1);
-
-        javax.swing.GroupLayout reservationPanel1Layout = new javax.swing.GroupLayout(reservationPanel1);
-        reservationPanel1.setLayout(reservationPanel1Layout);
-        reservationPanel1Layout.setHorizontalGroup(
-            reservationPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 559, Short.MAX_VALUE)
-        );
-        reservationPanel1Layout.setVerticalGroup(
-            reservationPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 699, Short.MAX_VALUE)
-        );
-
         jTabbedPane1.addTab("Reservation", reservationPanel1);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
