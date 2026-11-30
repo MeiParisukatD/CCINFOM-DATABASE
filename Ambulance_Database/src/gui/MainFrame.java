@@ -18,6 +18,19 @@ public class MainFrame extends javax.swing.JFrame {
     public MainFrame() {
         initComponents();
         Theme.setupWindow(this);
+        jTabbedPane1.addTab("Deployments", placeholder("Deployments and crew"));
+        javax.swing.JTabbedPane reports = new javax.swing.JTabbedPane();
+        reports.addTab("Report 1", placeholder("Report 1"));
+        reports.addTab("Report 2", placeholder("Report 2"));
+        reports.addTab("Report 3", placeholder("Report 3"));
+        reports.addTab("Report 4", placeholder("Report 4"));
+        jTabbedPane1.addTab("Reports", reports);
+    }
+    
+    private static javax.swing.JPanel placeholder(String text) {
+        javax.swing.JPanel p = new javax.swing.JPanel(new java.awt.GridBagLayout());
+        p.add(new javax.swing.JLabel(text));
+        return p;
     }
 
     /**
@@ -30,26 +43,17 @@ public class MainFrame extends javax.swing.JFrame {
     private void initComponents() {
 
         jTabbedPane1 = new javax.swing.JTabbedPane();
-        reportPanel1 = new gui.ReportPanel();
         requestPanel1 = new gui.RequestPanel();
         reservationPanel1 = new gui.ReservationPanel();
+        ambulancePanel1 = new gui.AmbulancePanel();
+        personnelPanel1 = new gui.PersonnelPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        javax.swing.GroupLayout reportPanel1Layout = new javax.swing.GroupLayout(reportPanel1);
-        reportPanel1.setLayout(reportPanel1Layout);
-        reportPanel1Layout.setHorizontalGroup(
-            reportPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 608, Short.MAX_VALUE)
-        );
-        reportPanel1Layout.setVerticalGroup(
-            reportPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 699, Short.MAX_VALUE)
-        );
-
-        jTabbedPane1.addTab("Report", reportPanel1);
         jTabbedPane1.addTab("Request", requestPanel1);
         jTabbedPane1.addTab("Reservation", reservationPanel1);
+        jTabbedPane1.addTab("Ambulance", ambulancePanel1);
+        jTabbedPane1.addTab("Personnel", personnelPanel1);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -57,8 +61,8 @@ public class MainFrame extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jTabbedPane1)
-                .addContainerGap())
+                .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 1100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -97,8 +101,9 @@ public class MainFrame extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private gui.AmbulancePanel ambulancePanel1;
     private javax.swing.JTabbedPane jTabbedPane1;
-    private gui.ReportPanel reportPanel1;
+    private gui.PersonnelPanel personnelPanel1;
     private gui.RequestPanel requestPanel1;
     private gui.ReservationPanel reservationPanel1;
     // End of variables declaration//GEN-END:variables

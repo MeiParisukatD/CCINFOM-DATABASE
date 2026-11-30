@@ -1,3 +1,4 @@
+
 package gui;
 
 import java.awt.Color;
@@ -6,10 +7,7 @@ import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GraphicsEnvironment;
-import java.awt.Frame;
 import java.awt.Insets;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
 import java.util.Arrays;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -24,26 +22,14 @@ import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.JTextPane;
-import javax.swing.Timer;
 import javax.swing.UIManager;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
 
-/**
- * Ambulance monitoring theme.
- *
- * Palette idea: emergency crimson used ONLY for actions and alerts,
- * a deep navy "dispatch console" for headers and secondary actions,
- * and cool neutral greys so the red actually means something.
- *
- * Public API is unchanged from the previous Theme, plus a few additions:
- *   Theme.secondary(button), Theme.danger(button), Theme.statusColor(text)
- */
 public final class Theme {
 
     private Theme() {}
 
-    // ---------- Window ----------
     public static final int BASE_WIDTH = 1100;
     public static final int BASE_HEIGHT = 700;
 
@@ -56,7 +42,6 @@ public final class Theme {
     public static final float MIN_SCALE = 0.85f;
     public static final float MAX_SCALE = 1.5f;
 
-    // ---------- Type ----------
     public static final String FONT_FAMILY = pickFont(
             "Segoe UI", "Helvetica Neue", "Inter", "SF Pro Text", "Roboto", "Dialog");
 
@@ -67,33 +52,29 @@ public final class Theme {
 
     public static final int ROW_HEIGHT = 34;
 
-    // ---------- Surfaces ----------
     public static final Color BACKGROUND = new Color(0xF3F4F6);
     public static final Color CARD_BG = new Color(0xFFFFFF);
-    public static final Color HEADER_BG = new Color(0xE9ECF0);
+    public static final Color HEADER_BG  = new Color(0x1B2A41);
+    public static final Color HEADER_FG  = Color.WHITE;
     public static final Color ZEBRA = new Color(0xFAFAFB);
 
-    // ---------- Brand: emergency red ----------
-    public static final Color PRIMARY = new Color(0xC8102E);        // ambulance red
+    public static final Color PRIMARY = new Color(0xC8102E);
     public static final Color PRIMARY_HOVER = new Color(0xA30D26);
-    public static final Color ACCENT = new Color(0xE5484D);         // lighter red for highlights
-    public static final Color SELECTION = new Color(0xFCE4E7);      // pale red row highlight
+    public static final Color ACCENT     = new Color(0xC8102E);   
+    public static final Color SELECTION  = new Color(0xFDE8EB);
 
-    // ---------- Dispatch console navy ----------
     public static final Color NAVY = new Color(0x1B2A3A);
     public static final Color NAVY_HOVER = new Color(0x2A3E54);
 
-    // ---------- Text ----------
     public static final Color TEXT = new Color(0x1F2933);
     public static final Color MUTED = new Color(0x6B7785);
     public static final Color WHITE = new Color(0xFFFFFF);
 
-    // ---------- Status (for monitoring) ----------
-    public static final Color SUCCESS = new Color(0x1E8E5A);        // available / completed
-    public static final Color WARNING = new Color(0xD98A00);        // pending / en route
-    public static final Color INFO = new Color(0x2563EB);           // reserved / scheduled
-    public static final Color ERROR = new Color(0xB3261E);          // critical / cancelled
-    public static final Color REQUIRED = PRIMARY;
+    public static final Color SUCCESS = new Color(0x1E8E5A);
+    public static final Color WARNING = new Color(0xD98A00);
+    public static final Color INFO = new Color(0x2563EB);
+    public static final Color ERROR = new Color(0xB3261E);
+    public static final Color REQUIRED   = new Color(0xC8102E);
 
     public static final Color DISABLED_BG = new Color(0xC9CED6);
     public static final Color BORDER = new Color(0xDDE1E6);
@@ -172,12 +153,10 @@ public final class Theme {
 
         UIManager.put("ToolTip.background", NAVY);
         UIManager.put("ToolTip.foreground", WHITE);
+        
+        styleDialog();
     }
 
-    /**
-     * Fixed-size window: 1100 x 700 of usable space, no resizing, no scaling.
-     * Lay every panel out against that size and nothing ever moves.
-     */
     public static void setupWindow(JFrame f) {
 
         initialize();
@@ -224,14 +203,12 @@ public final class Theme {
                     Math.max(1, Math.round(base * s))
             ));
 
-            if (first && jc instanceof JPanel) {
+            if (first && jc instanceof JPanel && !Boolean.TRUE.equals(jc.getClientProperty("theme.keepBg")))
                 jc.setBackground(BACKGROUND);
-            }
 
             if (jc instanceof JButton
                     && (jc.getParent() instanceof JComboBox
                         || jc.getParent() instanceof JSpinner)) {
-                // arrow buttons inside combo boxes and spinners: keep them quiet
                 jc.setBackground(HEADER_BG);
                 jc.setForeground(TEXT);
                 jc.setBorder(BorderFactory.createMatteBorder(0, 1, 0, 0, BORDER));
@@ -269,15 +246,11 @@ public final class Theme {
         }
     }
 
-    // ---------- Buttons ----------
-
-    /** Navy button for secondary actions (Cancel, Close, Refresh). */
     public static void secondary(JButton b) {
         b.putClientProperty(VARIANT_KEY, "secondary");
         styleButton(b, scale);
     }
 
-    /** Dark red button for destructive actions (Delete, Cancel request). */
     public static void danger(JButton b) {
         b.putClientProperty(VARIANT_KEY, "danger");
         styleButton(b, scale);
@@ -307,8 +280,6 @@ public final class Theme {
 
     private static void styleButton(JButton b, float s) {
 
-        // Nimbus paints its own gradient and outline over setBackground();
-        // the basic UI draws the flat colour we set.
         if (b.getUI().getClass() != javax.swing.plaf.basic.BasicButtonUI.class) {
             b.setUI(new javax.swing.plaf.basic.BasicButtonUI());
         }
@@ -336,8 +307,6 @@ public final class Theme {
 
         b.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
 
-        // Hover effects are installed once; colors are looked up live so
-        // secondary/danger variants and disabled state always work.
         if (b.getClientProperty("theme.hoverInstalled") == null) {
 
             b.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -378,8 +347,6 @@ public final class Theme {
         }
     }
 
-    // ---------- Inputs ----------
-
     public static void styleTextField(JTextField field) {
         styleTextField(field, scale);
     }
@@ -418,9 +385,6 @@ public final class Theme {
         combo.setBorder(BorderFactory.createLineBorder(BORDER));
     }
 
-    // ---------- Tables ----------
-
-    /** Zebra rows + status colouring for any cell that reads like a status. */
     private static final class MonitorRenderer extends DefaultTableCellRenderer {
         @Override
         public Component getTableCellRendererComponent(JTable t, Object value,
@@ -446,10 +410,6 @@ public final class Theme {
         }
     }
 
-    /**
-     * Maps common status words to a colour, or null if the text is not a status.
-     * Edit the words to match your database values.
-     */
     public static Color statusColor(String text) {
         if (text == null) return null;
         switch (text.trim().toLowerCase()) {
@@ -483,6 +443,7 @@ public final class Theme {
         t.setRowHeight(Math.round(ROW_HEIGHT * s));
 
         t.setBackground(WHITE);
+        t.getTableHeader().setForeground(HEADER_FG);
         t.setForeground(TEXT);
 
         t.setSelectionBackground(SELECTION);
@@ -546,8 +507,6 @@ public final class Theme {
         scroll.setBorder(BorderFactory.createLineBorder(BORDER));
     }
 
-    // ---------- Labels and panels ----------
-
     public static void title(JLabel label) {
 
         label.setFont(new Font(
@@ -584,7 +543,6 @@ public final class Theme {
         }
     }
 
-    /** White card with a red top edge, like a dispatch ticket. */
     public static void card(JPanel panel) {
 
         panel.setBackground(CARD_BG);
@@ -605,8 +563,25 @@ public final class Theme {
         panel.setBackground(HEADER_BG);
     }
 
-    /** Dark navy bar for headers or a status strip. */
     public static void consolePanel(JPanel panel) {
         panel.setBackground(NAVY);
+    }
+    
+    public static void styleDialog() {
+
+        UIManager.put("OptionPane.background", CARD_BG);
+        UIManager.put("OptionPane.messageBackground", CARD_BG);
+        UIManager.put("OptionPane.messageForeground", TEXT);
+        UIManager.put("OptionPane.foreground", TEXT);
+        UIManager.put("OptionPane.buttonFont",
+                new Font(FONT_FAMILY, Font.BOLD, FONT_SIZE));
+        UIManager.put("OptionPane.messageFont",
+                new Font(FONT_FAMILY, Font.PLAIN, FONT_SIZE));
+
+        UIManager.put("Button.background", PRIMARY);
+        UIManager.put("Button.foreground", WHITE);
+        UIManager.put("Button.font",
+                new Font(FONT_FAMILY, Font.BOLD, FONT_SIZE));
+        UIManager.put("Button.focus", new Color(0, 0, 0, 0));
     }
 }

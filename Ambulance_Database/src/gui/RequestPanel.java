@@ -54,10 +54,10 @@ public class RequestPanel extends javax.swing.JPanel {
         jScrollPane1 = new javax.swing.JScrollPane();
         tblRequests = new javax.swing.JTable();
         jPanel2 = new javax.swing.JPanel();
-        btnView = new javax.swing.JButton();
-        btnEdit = new javax.swing.JButton();
         btnNew = new javax.swing.JButton();
+        btnEdit = new javax.swing.JButton();
         btnDelete = new javax.swing.JButton();
+        btnView = new javax.swing.JButton();
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
@@ -93,21 +93,21 @@ public class RequestPanel extends javax.swing.JPanel {
         jPanel2.setPreferredSize(new java.awt.Dimension(504, 55));
         jPanel2.setLayout(new java.awt.GridLayout(1, 4, 8, 5));
 
-        btnView.setText("View Details");
-        btnView.addActionListener(this::btnViewActionPerformed);
-        jPanel2.add(btnView);
+        btnNew.setText("New");
+        btnNew.addActionListener(this::btnNewActionPerformed);
+        jPanel2.add(btnNew);
 
         btnEdit.setText("Edit");
         btnEdit.addActionListener(this::btnEditActionPerformed);
         jPanel2.add(btnEdit);
 
-        btnNew.setText("New");
-        btnNew.addActionListener(this::btnNewActionPerformed);
-        jPanel2.add(btnNew);
-
         btnDelete.setText("Delete");
         btnDelete.addActionListener(this::btnDeleteActionPerformed);
         jPanel2.add(btnDelete);
+
+        btnView.setText("View Details");
+        btnView.addActionListener(this::btnViewActionPerformed);
+        jPanel2.add(btnView);
 
         jLabel1.setText("REQ_NO");
 

@@ -39,4 +39,12 @@ public class DateUtil {
     public static String fmt(LocalDateTime t) {
         return t == null ? "" : t.toString().replace('T', ' ');
     }
+    
+    public static String codeOf(String item) {
+        return item.substring(0, item.indexOf(" - "));
+    }
+
+    public static String nameOf(String item) {
+        return item.substring(item.indexOf(" - ") + 3);
+    }
 }
