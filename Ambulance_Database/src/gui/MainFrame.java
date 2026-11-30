@@ -17,7 +17,7 @@ public class MainFrame extends javax.swing.JFrame {
      */
     public MainFrame() {
         initComponents();
-        setExtendedState(java.awt.Frame.MAXIMIZED_BOTH);
+        Theme.setupWindow(this);
     }
 
     /**
