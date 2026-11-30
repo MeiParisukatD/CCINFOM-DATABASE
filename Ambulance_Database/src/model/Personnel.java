@@ -1,40 +1,98 @@
+
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
 package model;
+
 import java.time.LocalDate;
+import model.enums.JobRole;
+import model.enums.StaffStatus;
 
-public class Personnel{
+public class Personnel {
+    private String perNo, lastName, firstName, canDrive, canAttnd, baseCode, baseName;
+    private JobRole jobRole;
+    private StaffStatus staffst;
+    private LocalDate regDate;
 
-	private String perNo, lastName, firstName;
-	private String jobRole, canDrive, canAttend;
-	private String baseCode, baseName, staffst;
-	private LocalDate regDate;
-	
-	public String getPerNo(){ return perNo; }
-    public void setPerNo(String perNo){ this.perNo = perNo; }
+    public String getPerNo() {
+        return this.perNo;
+    }
 
-    public String getLastName(){ return lastName; }
-    public void setLastName(String lastName){ this.lastName = lastName; }
+    public void setPerNo(String perNo) {
+        this.perNo = perNo;
+    }
 
-    public String getFirstName(){ return firstName; }
-    public void setFirstName(String firstName){ this.firstName = firstName; }
+    public String getLastName() {
+        return this.lastName;
+    }
 
-    public String getJobRole(){ return jobRole; }
-    public void setJobRole(String jobRole){ this.jobRole = jobRole; }
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
 
-    public String getCanDrive(){ return canDrive; }
-    public void setCanDrive(String canDrive){ this.canDrive = canDrive; }
+    public String getFirstName() {
+        return this.firstName;
+    }
 
-    public String getCanAttend(){ return canAttend; }
-    public void setCanAttend(String canAttend){ this.canAttend = canAttend; }
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
 
-    public String getBaseCode(){ return baseCode; }
-    public void setBaseCode(String baseCode){ this.baseCode = baseCode; }
+    public JobRole getJobRole() {
+        return this.jobRole;
+    }
 
-    public String getBaseName(){ return baseName; }
-    public void setBaseName(String baseName){ this.baseName = baseName; }
+    public void setJobRole(JobRole jobRole) {
+        this.jobRole = jobRole;
+    }
 
-    public String getStaffSt(){ return staffSt; }
-    public void setStaffSt(String staffSt){ this.staffSt = staffSt; }
+    public String getCanDrive() {
+        return this.canDrive;
+    }
 
-    public LocalDate getRegDate() { return regDate; }
-    public void setRegDate(LocalDate regDate){ this.regDate = regDate; }
+    public void setCanDrive(String canDrive) {
+        this.canDrive = canDrive;
+    }
+
+    public String getCanAttnd() {
+        return this.canAttnd;
+    }
+
+    public void setCanAttnd(String canAttnd) {
+        this.canAttnd = canAttnd;
+    }
+
+    public String getBaseCode() {
+        return this.baseCode;
+    }
+
+    public void setBaseCode(String baseCode) {
+        this.baseCode = baseCode;
+    }
+
+    public String getBaseName() {
+        return this.baseName;
+    }
+
+    public void setBaseName(String baseName) {
+        this.baseName = baseName;
+    }
+
+    public StaffStatus getStaffst() {
+        return this.staffst;
+    }
+
+    public void setStaffst(StaffStatus staffst) {
+        this.staffst = staffst;
+    }
+
+    public LocalDate getRegDate() {
+        return this.regDate;
+    }
+
+    public void setRegDate(LocalDate regDate) {
+        this.regDate = regDate;
+    }
+>>>>>>> f36f133613825cc2ed91e57f6ee6a7a1cec33c45
 }
