@@ -20,7 +20,7 @@ public class MainFrame extends javax.swing.JFrame {
         Theme.setupWindow(this);
         javax.swing.JTabbedPane reports = new javax.swing.JTabbedPane();
         reports.addTab("Report 1", new ReportPanel());
-        reports.addTab("Report 2", placeholder("Report 2"));
+        reports.addTab("Report 2", new ReportTwoPanel());
         reports.addTab("Report 3", placeholder("Report 3"));
         reports.addTab("Report 4", new ReportFourPanel());
         jTabbedPane1.addTab("Reports", reports);
