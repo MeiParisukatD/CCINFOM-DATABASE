@@ -18,9 +18,6 @@ public class ReservationDAO {
 
     private static final String DUPLICATE_NO = "That reservation number already exists.";
 
-    // NUMBER GENERATION
-    // Next number = highest existing sequence + 1, e.g. RS-2026-00493.
-    // Sequences of 90000 and above (old manual test records) are ignored.
     private String nextResNo(Connection c) throws SQLException {
         String sql = "SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX(res_no,'-',-1) AS UNSIGNED)),0) "
                    + "FROM reservations WHERE res_no REGEXP '^RS-[0-9]{4}-[0-9]{5}$' "
@@ -34,8 +31,9 @@ public class ReservationDAO {
     // GUIDED-CREATION HELPERS (read-only; the real check still happens inside insert)
 
     private static final String ELIGIBLE_SELECT =
-      "SELECT req_no, received, caller, pickup, apptat, reqstat FROM requests q "
-    + "WHERE reqtype='Scheduled' AND reqstat IN ('Pending','Accepted') "
+      "SELECT q.req_no, q.received, q.caller, q.pickup, s.apptat, q.reqstat FROM requests q "
+    + "JOIN scheduled_requests s ON s.req_no=q.req_no "
+    + "WHERE q.reqstat IN ('Pending','Accepted') "
     + "AND NOT EXISTS (SELECT 1 FROM reservations r "
     + "                WHERE r.req_no=q.req_no AND r.resstat='Reserved') ";
 
@@ -55,7 +53,7 @@ public class ReservationDAO {
     public List<Request> eligibleRequests(int limit) throws SQLException {
         List<Request> out = new ArrayList<>();
         try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(ELIGIBLE_SELECT + "ORDER BY received DESC, req_no LIMIT ?")) {
+             PreparedStatement ps = c.prepareStatement(ELIGIBLE_SELECT + "ORDER BY q.received DESC, q.req_no LIMIT ?")) {
             ps.setInt(1, limit);
             try (ResultSet rs = ps.executeQuery()) { while (rs.next()) out.add(mapEligible(rs)); }
         }
@@ -65,7 +63,7 @@ public class ReservationDAO {
     // for a request number typed by the user; null if it is not eligible
     public Request findEligibleRequest(String reqNo) throws SQLException {
         try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(ELIGIBLE_SELECT + "AND req_no=?")) {
+             PreparedStatement ps = c.prepareStatement(ELIGIBLE_SELECT + "AND q.req_no=?")) {
             ps.setString(1, reqNo);
             try (ResultSet rs = ps.executeQuery()) { return rs.next() ? mapEligible(rs) : null; }
         }

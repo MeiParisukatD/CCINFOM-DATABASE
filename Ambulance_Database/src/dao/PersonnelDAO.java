@@ -52,8 +52,8 @@ public class PersonnelDAO {
     public boolean insert(Personnel p) throws SQLException {
         boolean auto = (p.getPerNo() == null || p.getPerNo().isBlank());
         String sql = "INSERT INTO personnel "
-                   + "(per_no, lastname, frstname, jobrole, candrive, canattnd, basecode, basename, staffst, regdate) "
-                   + "VALUES (?,?,?,?,?,?,?,?,?,?)";
+                   + "(per_no, lastname, frstname, jobrole, candrive, canattnd, basecode, staffst, regdate) "
+                   + "VALUES (?,?,?,?,?,?,?,?,?)";
 
         for (int attempt = 1; attempt <= 5; attempt++) {
             try (Connection c = DBConnection.getConnection()) {
@@ -68,9 +68,8 @@ public class PersonnelDAO {
                     ps.setString(5, p.getCanDrive().trim());
                     ps.setString(6, p.getCanAttnd().trim());
                     ps.setString(7, p.getBaseCode().trim());
-                    ps.setString(8, p.getBaseName().trim());
-                    ps.setString(9, p.getStaffst().getDatabaseValue());
-                    ps.setObject(10, p.getRegDate());
+                    ps.setString(8, p.getStaffst().getDatabaseValue());
+                    ps.setObject(9, p.getRegDate());
                     return ps.executeUpdate() == 1;
                 } catch (SQLException e) {
                     if (auto && e.getErrorCode() == 1062) {
@@ -87,7 +86,7 @@ public class PersonnelDAO {
     public Personnel findById(String perNo) throws SQLException {
         String sql = "SELECT per_no, lastname, frstname, jobrole, candrive, canattnd, "
                    + "basecode, basename, staffst, regdate "
-                   + "FROM personnel WHERE per_no = ?";
+                   + "FROM v_personnel WHERE per_no = ?";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, perNo);
@@ -97,14 +96,10 @@ public class PersonnelDAO {
         }
     }
 
-    // Bases currently known across personnel & ambulances: {basecode, basename}
+    // All bases from the bases table: {basecode, basename}
     public List<String[]> bases() throws SQLException {
         List<String[]> out = new ArrayList<>();
-        String sql = "SELECT basecode, MIN(basename) FROM ("
-                   + "  SELECT basecode, basename FROM personnel "
-                   + "  UNION ALL "
-                   + "  SELECT basecode, basename FROM ambulances"
-                   + ") b GROUP BY basecode ORDER BY basecode";
+        String sql = "SELECT basecode, basename FROM bases ORDER BY basecode";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -122,7 +117,7 @@ public class PersonnelDAO {
         StringBuilder sql = new StringBuilder(
                 "SELECT per_no, lastname, frstname, jobrole, candrive, canattnd, "
               + "basecode, basename, staffst, regdate "
-              + "FROM personnel WHERE 1=1");
+              + "FROM v_personnel WHERE 1=1");
         List<Object> params = new ArrayList<>();
 
         if (perNo != null && !perNo.isBlank()) {
@@ -176,10 +171,10 @@ public class PersonnelDAO {
     // UPDATE with null-safe stale-write guard (<=>)
     public boolean update(Personnel updated, Personnel original) throws SQLException {
         String sql = "UPDATE personnel SET lastname=?, frstname=?, jobrole=?, candrive=?, "
-                   + "canattnd=?, basecode=?, basename=?, staffst=?, regdate=? "
+                   + "canattnd=?, basecode=?, staffst=?, regdate=? "
                    + "WHERE per_no=? AND lastname<=>? AND frstname<=>? AND jobrole<=>? "
                    + "AND candrive<=>? AND canattnd<=>? AND basecode<=>? "
-                   + "AND basename<=>? AND staffst<=>? AND regdate<=>?";
+                   + "AND staffst<=>? AND regdate<=>?";
 
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -190,21 +185,19 @@ public class PersonnelDAO {
             ps.setString(4, updated.getCanDrive().trim());
             ps.setString(5, updated.getCanAttnd().trim());
             ps.setString(6, updated.getBaseCode().trim());
-            ps.setString(7, updated.getBaseName().trim());
-            ps.setString(8, updated.getStaffst().getDatabaseValue());
-            ps.setObject(9, updated.getRegDate());
+            ps.setString(7, updated.getStaffst().getDatabaseValue());
+            ps.setObject(8, updated.getRegDate());
 
             // Identity + Stale-write snapshot guard
-            ps.setString(10, updated.getPerNo());
-            ps.setString(11, original.getLastName());
-            ps.setString(12, original.getFirstName());
-            ps.setString(13, original.getJobRole().getDatabaseValue());
-            ps.setString(14, original.getCanDrive());
-            ps.setString(15, original.getCanAttnd());
-            ps.setString(16, original.getBaseCode());
-            ps.setString(17, original.getBaseName());
-            ps.setString(18, original.getStaffst().getDatabaseValue());
-            ps.setObject(19, original.getRegDate());
+            ps.setString(9, updated.getPerNo());
+            ps.setString(10, original.getLastName());
+            ps.setString(11, original.getFirstName());
+            ps.setString(12, original.getJobRole().getDatabaseValue());
+            ps.setString(13, original.getCanDrive());
+            ps.setString(14, original.getCanAttnd());
+            ps.setString(15, original.getBaseCode());
+            ps.setString(16, original.getStaffst().getDatabaseValue());
+            ps.setObject(17, original.getRegDate());
 
             return ps.executeUpdate() == 1;
         }

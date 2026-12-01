@@ -57,7 +57,7 @@ public class ReportTwoDAO {
               + "       COUNT(DISTINCT d.req_no) AS distinct_req_count, "
               + "       MIN(d.assigned) AS first_assigned, "
               + "       MAX(d.assigned) AS last_assigned "
-              + "FROM ambulances a "
+              + "FROM v_ambulances a "
               + "LEFT JOIN deployments d ON d.amb_no = a.amb_no "
               + "  AND d.assigned >= ? AND d.assigned < ?");
 

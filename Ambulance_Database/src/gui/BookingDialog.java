@@ -120,7 +120,7 @@ public class BookingDialog extends javax.swing.JDialog {
             error("Select a request first.");
             return null;
         }
-        return requests.get(row);
+        return requests.get(tblEligible.convertRowIndexToModel(row));
     }
 
     /**
@@ -330,7 +330,7 @@ public class BookingDialog extends javax.swing.JDialog {
             error("The times changed after you checked. Press \"Check ambulances\" again.");
             return;
         }
-        String[] a = ambs.get(row);
+        String[] a = ambs.get(tblAmb.convertRowIndexToModel(row));
         if (!a[4].equals("FREE")) {
             error("That ambulance is busy in this window. Pick a free one.");
             return;
