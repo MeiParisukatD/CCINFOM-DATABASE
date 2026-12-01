@@ -8,6 +8,7 @@ import cli.ReportCLI;
 import cli.RequestCLI;
 import cli.AmbulanceCLI;
 import cli.PersonnelCLI;
+import cli.ReportTwoCLI;
 import cli.ReservationCLI;
 import java.util.Scanner;
 
@@ -25,6 +26,7 @@ public class Ambulance_Database {
             System.out.println("3. Ambulances");
             System.out.println("4. Personnel");
             System.out.println("5. Report 1");
+            System.out.println("6. Report 2");
             System.out.println("0. Exit");
             System.out.print("Choose: ");
             switch (in.nextLine().trim()) {
@@ -33,6 +35,7 @@ public class Ambulance_Database {
                 case "3" -> ambulances.menu();
                 case "4" -> personnel.menu();
                 case "5" -> new ReportCLI().report1();
+                case "6" -> new ReportTwoCLI().menu();
                 case "0" -> { return; }
                 default -> System.out.println("Invalid choice.");
             }
