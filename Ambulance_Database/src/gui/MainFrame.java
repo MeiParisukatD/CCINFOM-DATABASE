@@ -18,12 +18,11 @@ public class MainFrame extends javax.swing.JFrame {
     public MainFrame() {
         initComponents();
         Theme.setupWindow(this);
-        jTabbedPane1.addTab("Deployments", placeholder("Deployments and crew"));
         javax.swing.JTabbedPane reports = new javax.swing.JTabbedPane();
         reports.addTab("Report 1", new ReportPanel());
         reports.addTab("Report 2", placeholder("Report 2"));
         reports.addTab("Report 3", placeholder("Report 3"));
-        reports.addTab("Report 4", placeholder("Report 4"));
+        reports.addTab("Report 4", new ReportFourPanel());
         jTabbedPane1.addTab("Reports", reports);
     }
     
@@ -47,6 +46,7 @@ public class MainFrame extends javax.swing.JFrame {
         reservationPanel1 = new gui.ReservationPanel();
         ambulancePanel1 = new gui.AmbulancePanel();
         personnelPanel1 = new gui.PersonnelPanel();
+        deploymentPanel1 = new gui.DeploymentPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -54,6 +54,7 @@ public class MainFrame extends javax.swing.JFrame {
         jTabbedPane1.addTab("Reservation", reservationPanel1);
         jTabbedPane1.addTab("Ambulance", ambulancePanel1);
         jTabbedPane1.addTab("Personnel", personnelPanel1);
+        jTabbedPane1.addTab("Deployment", deploymentPanel1);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -102,6 +103,7 @@ public class MainFrame extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private gui.AmbulancePanel ambulancePanel1;
+    private gui.DeploymentPanel deploymentPanel1;
     private javax.swing.JTabbedPane jTabbedPane1;
     private gui.PersonnelPanel personnelPanel1;
     private gui.RequestPanel requestPanel1;
