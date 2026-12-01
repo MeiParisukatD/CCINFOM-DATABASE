@@ -30,6 +30,8 @@ public class RequestDialog extends javax.swing.JDialog {
     public static boolean showDialog(java.awt.Component parent, Request existing) {
         java.awt.Window w = javax.swing.SwingUtilities.getWindowAncestor(parent);
         RequestDialog d = new RequestDialog(w instanceof java.awt.Frame ? (java.awt.Frame) w : null, true);
+        d.load(existing);                 // fills the fields (this line was missing)
+        d.pack();
         Theme.style(d.getContentPane());
         d.pack();
         d.setLocationRelativeTo(parent);
@@ -66,6 +68,10 @@ public class RequestDialog extends javax.swing.JDialog {
     }
 
     private void load(Request r) {
+        cmbState.setModel(new javax.swing.DefaultComboBoxModel<>(
+                new String[]{"Pending", "Accepted", "InService", "Completed", "Cancelled"}));
+        cmbIncd.setModel(new javax.swing.DefaultComboBoxModel<>(
+                new String[]{"RoadIncident", "MedicalTransport", "InjuryReport", "Assistance", "Other"}));
         spnReceived.setModel(new javax.swing.SpinnerDateModel());
         spnReceived.setEditor(new javax.swing.JSpinner.DateEditor(spnReceived, "yyyy-MM-dd HH:mm"));
         spnAppt.setModel(new javax.swing.SpinnerDateModel());
@@ -180,6 +186,8 @@ public class RequestDialog extends javax.swing.JDialog {
         rdoEmergency.setText("Emergency");
         rdoEmergency.addActionListener(this::rdoEmergencyActionPerformed);
 
+        txtPickup.addActionListener(this::txtPickupActionPerformed);
+
         cmbIncd.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "RoadIncident", "MedicalTransport", "InjuryReport", "Assistance", "Other" }));
         cmbIncd.addActionListener(this::cmbIncdActionPerformed);
 
@@ -230,7 +238,7 @@ public class RequestDialog extends javax.swing.JDialog {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(40, 40, 40)
+                .addGap(20, 20, 20)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jSeparator1, javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(layout.createSequentialGroup()
@@ -245,17 +253,15 @@ public class RequestDialog extends javax.swing.JDialog {
                                         .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 96, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 97, Short.MAX_VALUE)
                                         .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                            .addComponent(jLabel9, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                            .addComponent(jLabel8, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                            .addComponent(jLabel6, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 86, Short.MAX_VALUE))
-                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                            .addComponent(jLabel11, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                            .addComponent(jLabel10, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                        .addComponent(jLabel9, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                        .addComponent(jLabel8, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                        .addComponent(jLabel6, javax.swing.GroupLayout.DEFAULT_SIZE, 97, Short.MAX_VALUE)
+                                        .addComponent(jLabel11, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                        .addComponent(jLabel10, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                         .addComponent(jLabel16, javax.swing.GroupLayout.PREFERRED_SIZE, 74, javax.swing.GroupLayout.PREFERRED_SIZE))
                                     .addComponent(jLabel12, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(jLabel14, javax.swing.GroupLayout.PREFERRED_SIZE, 99, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(jLabel15, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                    .addComponent(jLabel15, javax.swing.GroupLayout.DEFAULT_SIZE, 139, Short.MAX_VALUE))
                                 .addGap(18, 18, 18)
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -263,31 +269,32 @@ public class RequestDialog extends javax.swing.JDialog {
                                         .addGroup(layout.createSequentialGroup()
                                             .addGap(1, 1, 1)
                                             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                                    .addGroup(layout.createSequentialGroup()
-                                                        .addComponent(btnCancel)
-                                                        .addGap(18, 18, 18)
-                                                        .addComponent(btnSave))
-                                                    .addGroup(layout.createSequentialGroup()
-                                                        .addComponent(rdoScheduled, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                                        .addComponent(rdoEmergency, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                                    .addComponent(spnReceived)
-                                                    .addComponent(txtCaller)
-                                                    .addComponent(txtPhone)
-                                                    .addComponent(txtPatRef)
-                                                    .addComponent(txtPickup)
-                                                    .addComponent(txtDest)
-                                                    .addComponent(cmbBrgy, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                                        .addComponent(cmbState, javax.swing.GroupLayout.Alignment.LEADING, 0, 205, Short.MAX_VALUE)
-                                                        .addComponent(txtRemarks, javax.swing.GroupLayout.Alignment.LEADING)))
+                                                .addGroup(layout.createSequentialGroup()
+                                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                                        .addGroup(layout.createSequentialGroup()
+                                                            .addComponent(btnCancel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                                            .addComponent(btnSave, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                                        .addGroup(layout.createSequentialGroup()
+                                                            .addComponent(rdoScheduled, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                                            .addComponent(rdoEmergency, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                                        .addComponent(spnReceived)
+                                                        .addComponent(txtCaller)
+                                                        .addComponent(txtPhone)
+                                                        .addComponent(txtPatRef)
+                                                        .addComponent(txtPickup)
+                                                        .addComponent(txtDest)
+                                                        .addComponent(cmbBrgy, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                                        .addComponent(cmbState, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                                        .addComponent(txtRemarks))
+                                                    .addGap(1, 1, 1))
                                                 .addComponent(spnAppt, javax.swing.GroupLayout.PREFERRED_SIZE, 209, javax.swing.GroupLayout.PREFERRED_SIZE)))
                                         .addComponent(txtApptRef, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 209, javax.swing.GroupLayout.PREFERRED_SIZE))
                                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                                         .addComponent(txtCallRef, javax.swing.GroupLayout.PREFERRED_SIZE, 206, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addComponent(cmbIncd, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                                .addGap(40, 40, 40))
+                                .addGap(20, 20, 20))
                             .addComponent(jSeparator2, javax.swing.GroupLayout.Alignment.TRAILING)
                             .addComponent(jSeparator3, javax.swing.GroupLayout.Alignment.TRAILING))
                         .addContainerGap())
@@ -298,7 +305,7 @@ public class RequestDialog extends javax.swing.JDialog {
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(30, 30, 30)
+                .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -374,7 +381,7 @@ public class RequestDialog extends javax.swing.JDialog {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnCancel)
                     .addComponent(btnSave))
-                .addGap(30, 30, 30))
+                .addContainerGap())
         );
 
         pack();
@@ -444,6 +451,10 @@ public class RequestDialog extends javax.swing.JDialog {
     private void cmbIncdActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbIncdActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_cmbIncdActionPerformed
+
+    private void txtPickupActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPickupActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtPickupActionPerformed
 
     /**
      * @param args the command line arguments

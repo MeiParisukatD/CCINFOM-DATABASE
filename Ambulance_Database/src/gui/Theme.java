@@ -1,4 +1,3 @@
-
 package gui;
 
 import java.awt.Color;
@@ -82,6 +81,8 @@ public final class Theme {
 
     private static final String BASE_KEY = "theme.baseSize";
     private static final String VARIANT_KEY = "theme.variant";
+    
+    public static final Color DISABLED_FIELD = new Color(0xECEEF1);
 
     private static float scale = 1f;
 
@@ -353,7 +354,13 @@ public final class Theme {
 
     private static void styleTextField(JTextField field, float s) {
 
-        field.setBackground(field.isEnabled() ? WHITE : HEADER_BG);
+        field.setBackground(field.isEnabled() ? WHITE : DISABLED_FIELD);
+        field.setDisabledTextColor(MUTED);
+        if (field.getClientProperty("theme.enabledListener") == null) {
+            field.addPropertyChangeListener("enabled",
+                    e -> field.setBackground(field.isEnabled() ? WHITE : DISABLED_FIELD));
+            field.putClientProperty("theme.enabledListener", Boolean.TRUE);
+        }
         field.setForeground(TEXT);
         field.setCaretColor(PRIMARY);
         field.setSelectionColor(SELECTION);
@@ -422,10 +429,12 @@ public final class Theme {
             case "en route":
             case "ongoing":
             case "in progress":
+            case "inservice":
                 return WARNING;
             case "reserved":
             case "scheduled":
             case "confirmed":
+            case "accepted":
                 return INFO;
             case "cancelled":
             case "canceled":
@@ -460,8 +469,18 @@ public final class Theme {
 
         t.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
 
-        if (!(t.getDefaultRenderer(Object.class) instanceof MonitorRenderer)) {
-            t.setDefaultRenderer(Object.class, new MonitorRenderer());
+        if (t.getRowSorter() == null && t.getModel() != null) {
+            javax.swing.table.TableRowSorter<javax.swing.table.TableModel> sorter
+                    = new javax.swing.table.TableRowSorter<>(t.getModel());
+            for (int i = 0; i < t.getColumnCount(); i++) {
+                String name = String.valueOf(t.getColumnName(i)).toUpperCase();
+                if (name.equals("CAP") || name.equals("COUNT")) // numeric columns sort as numbers
+                {
+                    sorter.setComparator(i, (java.util.Comparator<Object>) (a, b)
+                            -> Integer.compare(Integer.parseInt(String.valueOf(a)), Integer.parseInt(String.valueOf(b))));
+                }
+            }
+            t.setRowSorter(sorter);
         }
 
         JTableHeader header = t.getTableHeader();
@@ -483,7 +502,15 @@ public final class Theme {
                 @Override
                 public Component getTableCellRendererComponent(JTable tbl, Object v,
                         boolean sel, boolean foc, int r, int c) {
-                    super.getTableCellRendererComponent(tbl, v, false, false, r, c);
+                    String arrow = "";
+                    if (tbl.getRowSorter() != null) {
+                        for (javax.swing.RowSorter.SortKey k : tbl.getRowSorter().getSortKeys()) {
+                            if (k.getColumn() == tbl.convertColumnIndexToModel(c)) {
+                                arrow = k.getSortOrder() == javax.swing.SortOrder.ASCENDING ? "  \u25B2" : "  \u25BC";
+                            }
+                        }
+                    }
+                    super.getTableCellRendererComponent(tbl, String.valueOf(v) + arrow, false, false, r, c);
                     setBackground(NAVY);
                     setForeground(WHITE);
                     setFont(tbl.getTableHeader().getFont());

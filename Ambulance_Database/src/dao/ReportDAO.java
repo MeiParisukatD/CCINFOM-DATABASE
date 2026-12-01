@@ -16,20 +16,21 @@ public class ReportDAO {
             String brgy, String kind, String state, int minCount) throws SQLException {
 
         StringBuilder sql = new StringBuilder(
-            "SELECT brgycode, MIN(brgyname) AS brgyname, reqtype, reqstat, COUNT(*) AS cnt "
-          + "FROM requests WHERE received >= ? AND received < ?");
+            "SELECT q.brgycode, b.brgyname, q.reqtype, q.reqstat, COUNT(*) AS cnt "
+          + "FROM requests q JOIN barangays b ON b.brgycode = q.brgycode "
+          + "WHERE q.received >= ? AND q.received < ?");
 
         List<Object> params = new ArrayList<>();
         params.add(Timestamp.valueOf(from.atStartOfDay()));
         params.add(Timestamp.valueOf(to.plusDays(1).atStartOfDay()));   
 
-        if (brgy != null)  { sql.append(" AND brgycode = ?"); params.add(brgy); }
-        if (kind != null)  { sql.append(" AND reqtype = ?");  params.add(kind); }
-        if (state != null) { sql.append(" AND reqstat = ?");  params.add(state); }
+        if (brgy != null)  { sql.append(" AND q.brgycode = ?"); params.add(brgy); }
+        if (kind != null)  { sql.append(" AND q.reqtype = ?"); params.add(kind); }
+        if (state != null) { sql.append(" AND q.reqstat = ?"); params.add(state); }
 
-        sql.append(" GROUP BY brgycode, reqtype, reqstat HAVING COUNT(*) >= ?");
+        sql.append(" GROUP BY q.brgycode, b.brgyname, q.reqtype, q.reqstat HAVING COUNT(*) >= ?");
         params.add(minCount);
-        sql.append(" ORDER BY cnt DESC, brgycode, reqtype, reqstat");
+        sql.append(" ORDER BY cnt DESC, q.brgycode, q.reqtype, q.reqstat");
 
         List<String[]> rows = new ArrayList<>();
         try (Connection c = DBConnection.getConnection();

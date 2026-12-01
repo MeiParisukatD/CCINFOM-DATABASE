@@ -28,7 +28,7 @@
     <DimensionLayout dim="0">
       <Group type="103" groupAlignment="0" attributes="0">
           <Group type="102" attributes="0">
-              <EmptySpace min="-2" pref="40" max="-2" attributes="0"/>
+              <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
               <Group type="103" groupAlignment="0" attributes="0">
                   <Component id="jSeparator1" alignment="1" max="32767" attributes="0"/>
                   <Group type="102" attributes="0">
@@ -43,50 +43,47 @@
                                       <Component id="jLabel2" min="-2" pref="96" max="-2" attributes="0"/>
                                       <Component id="jLabel3" alignment="0" pref="97" max="32767" attributes="0"/>
                                       <Component id="jLabel4" alignment="0" max="32767" attributes="0"/>
-                                      <Group type="103" alignment="0" groupAlignment="1" max="-2" attributes="0">
-                                          <Component id="jLabel9" alignment="0" max="32767" attributes="0"/>
-                                          <Component id="jLabel8" alignment="0" max="32767" attributes="0"/>
-                                          <Component id="jLabel6" alignment="0" pref="86" max="32767" attributes="0"/>
-                                      </Group>
-                                      <Group type="103" alignment="0" groupAlignment="1" max="-2" attributes="0">
-                                          <Component id="jLabel11" alignment="0" max="32767" attributes="0"/>
-                                          <Component id="jLabel10" alignment="0" max="32767" attributes="0"/>
-                                      </Group>
+                                      <Component id="jLabel9" alignment="0" max="32767" attributes="0"/>
+                                      <Component id="jLabel8" alignment="0" max="32767" attributes="0"/>
+                                      <Component id="jLabel6" alignment="0" pref="97" max="32767" attributes="0"/>
+                                      <Component id="jLabel11" alignment="0" max="32767" attributes="0"/>
+                                      <Component id="jLabel10" alignment="0" max="32767" attributes="0"/>
                                       <Component id="jLabel16" alignment="0" min="-2" pref="74" max="-2" attributes="0"/>
                                   </Group>
                                   <Component id="jLabel12" min="-2" pref="98" max="-2" attributes="0"/>
                                   <Component id="jLabel14" min="-2" pref="99" max="-2" attributes="0"/>
-                                  <Component id="jLabel15" alignment="0" max="32767" attributes="0"/>
+                                  <Component id="jLabel15" alignment="0" pref="139" max="32767" attributes="0"/>
                               </Group>
-                              <EmptySpace type="separate" max="-2" attributes="0"/>
+                              <EmptySpace type="separate" min="-2" max="-2" attributes="0"/>
                               <Group type="103" groupAlignment="0" attributes="0">
                                   <Group type="103" groupAlignment="0" attributes="0">
                                       <Component id="lblReqNo" min="-2" max="-2" attributes="0"/>
                                       <Group type="102" alignment="0" attributes="0">
                                           <EmptySpace min="-2" pref="1" max="-2" attributes="0"/>
                                           <Group type="103" groupAlignment="0" attributes="0">
-                                              <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                                                  <Group type="102" alignment="0" attributes="0">
-                                                      <Component id="btnCancel" min="-2" max="-2" attributes="0"/>
-                                                      <EmptySpace type="separate" max="-2" attributes="0"/>
-                                                      <Component id="btnSave" min="-2" max="-2" attributes="0"/>
-                                                  </Group>
-                                                  <Group type="102" alignment="0" attributes="0">
-                                                      <Component id="rdoScheduled" min="-2" pref="98" max="-2" attributes="0"/>
-                                                      <EmptySpace type="unrelated" max="-2" attributes="0"/>
-                                                      <Component id="rdoEmergency" min="-2" pref="98" max="-2" attributes="0"/>
-                                                  </Group>
-                                                  <Component id="spnReceived" alignment="0" max="32767" attributes="0"/>
-                                                  <Component id="txtCaller" alignment="0" max="32767" attributes="0"/>
-                                                  <Component id="txtPhone" alignment="0" max="32767" attributes="0"/>
-                                                  <Component id="txtPatRef" alignment="0" max="32767" attributes="0"/>
-                                                  <Component id="txtPickup" alignment="0" max="32767" attributes="0"/>
-                                                  <Component id="txtDest" alignment="0" max="32767" attributes="0"/>
-                                                  <Component id="cmbBrgy" alignment="0" max="32767" attributes="0"/>
-                                                  <Group type="103" alignment="0" groupAlignment="1" max="-2" attributes="0">
-                                                      <Component id="cmbState" alignment="0" pref="205" max="32767" attributes="0"/>
+                                              <Group type="102" alignment="0" attributes="0">
+                                                  <Group type="103" groupAlignment="0" attributes="0">
+                                                      <Group type="102" alignment="0" attributes="0">
+                                                          <Component id="btnCancel" max="32767" attributes="0"/>
+                                                          <EmptySpace type="unrelated" max="-2" attributes="0"/>
+                                                          <Component id="btnSave" max="32767" attributes="0"/>
+                                                      </Group>
+                                                      <Group type="102" alignment="0" attributes="0">
+                                                          <Component id="rdoScheduled" min="-2" pref="98" max="-2" attributes="0"/>
+                                                          <EmptySpace type="unrelated" max="-2" attributes="0"/>
+                                                          <Component id="rdoEmergency" min="-2" pref="98" max="-2" attributes="0"/>
+                                                      </Group>
+                                                      <Component id="spnReceived" alignment="0" max="32767" attributes="0"/>
+                                                      <Component id="txtCaller" alignment="0" max="32767" attributes="0"/>
+                                                      <Component id="txtPhone" alignment="0" max="32767" attributes="0"/>
+                                                      <Component id="txtPatRef" alignment="0" max="32767" attributes="0"/>
+                                                      <Component id="txtPickup" alignment="0" max="32767" attributes="0"/>
+                                                      <Component id="txtDest" alignment="0" max="32767" attributes="0"/>
+                                                      <Component id="cmbBrgy" alignment="0" max="32767" attributes="0"/>
+                                                      <Component id="cmbState" alignment="0" max="32767" attributes="0"/>
                                                       <Component id="txtRemarks" alignment="0" max="32767" attributes="0"/>
                                                   </Group>
+                                                  <EmptySpace min="-2" pref="1" max="-2" attributes="0"/>
                                               </Group>
                                               <Component id="spnAppt" min="-2" pref="209" max="-2" attributes="0"/>
                                           </Group>
@@ -98,12 +95,12 @@
                                       <Component id="cmbIncd" alignment="0" min="-2" pref="208" max="-2" attributes="0"/>
                                   </Group>
                               </Group>
-                              <EmptySpace min="-2" pref="40" max="-2" attributes="0"/>
+                              <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
                           </Group>
                           <Component id="jSeparator2" alignment="1" max="32767" attributes="0"/>
                           <Component id="jSeparator3" alignment="1" max="32767" attributes="0"/>
                       </Group>
-                      <EmptySpace max="-2" attributes="0"/>
+                      <EmptySpace min="-2" max="-2" attributes="0"/>
                   </Group>
                   <Group type="102" alignment="0" attributes="0">
                       <Component id="jLabel13" min="-2" max="-2" attributes="0"/>
@@ -116,7 +113,7 @@
     <DimensionLayout dim="1">
       <Group type="103" groupAlignment="0" attributes="0">
           <Group type="102" alignment="0" attributes="0">
-              <EmptySpace min="-2" pref="30" max="-2" attributes="0"/>
+              <EmptySpace max="-2" attributes="0"/>
               <Group type="103" groupAlignment="1" attributes="0">
                   <Group type="102" attributes="0">
                       <Group type="103" groupAlignment="3" attributes="0">
@@ -209,7 +206,7 @@
                   <Component id="btnCancel" alignment="3" min="-2" max="-2" attributes="0"/>
                   <Component id="btnSave" alignment="3" min="-2" max="-2" attributes="0"/>
               </Group>
-              <EmptySpace min="-2" pref="30" max="-2" attributes="0"/>
+              <EmptySpace max="-2" attributes="0"/>
           </Group>
       </Group>
     </DimensionLayout>
@@ -251,6 +248,9 @@
     <Component class="javax.swing.JTextField" name="txtPatRef">
     </Component>
     <Component class="javax.swing.JTextField" name="txtPickup">
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="txtPickupActionPerformed"/>
+      </Events>
     </Component>
     <Component class="javax.swing.JTextField" name="txtDest">
     </Component>

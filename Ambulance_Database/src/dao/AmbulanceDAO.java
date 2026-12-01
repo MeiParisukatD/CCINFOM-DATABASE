@@ -18,8 +18,6 @@ import model.enums.VehicleStatus;
 
 public class AmbulanceDAO {
     
-    // Next ambulance number = highest existing sequence + 1, e.g. AM-011.
-    // Sequences of 900 and above (manual test records) are ignored.
     private String nextAmbNo(Connection c) throws SQLException {
         String sql = "SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX(amb_no,'-',-1) AS UNSIGNED)),0) "
                    + "FROM ambulances WHERE amb_no REGEXP '^AM-[0-9]{3,}$' "
@@ -52,11 +50,11 @@ public class AmbulanceDAO {
         }
     }
 
-    // CREATE (generates amb_no if null; ignores >= 900 test numbers and retries on duplicate key)
+    // CREATE
     public boolean insert(Ambulance a) throws SQLException {
         boolean auto = (a.getAmbNo() == null || a.getAmbNo().isBlank());
-        String sql = "INSERT INTO ambulances (amb_no, plate_no, unitname, basecode, basename, capacity, vehstat, regdate) "
-                   + "VALUES (?,?,?,?,?,?,?,?)";
+        String sql = "INSERT INTO ambulances (amb_no, plate_no, unitname, basecode, capacity, vehstat, regdate) "
+                   + "VALUES (?,?,?,?,?,?,?)";
 
         for (int attempt = 1; attempt <= 5; attempt++) {
             try (Connection c = DBConnection.getConnection()) {
@@ -68,10 +66,9 @@ public class AmbulanceDAO {
                     setNullableString(ps, 2, a.getPlateNo());
                     ps.setString(3, a.getUnitName().trim());
                     ps.setString(4, a.getBaseCode().trim());
-                    ps.setString(5, a.getBaseName().trim());
-                    ps.setInt(6, a.getCapacity());
-                    ps.setString(7, a.getVehStat().getDatabaseValue());
-                    ps.setObject(8, a.getRegDate());
+                    ps.setInt(5, a.getCapacity());
+                    ps.setString(6, a.getVehStat().getDatabaseValue());
+                    ps.setObject(7, a.getRegDate());
                     return ps.executeUpdate() == 1;
                 } catch (SQLException e) {
                     if (auto && e.getErrorCode() == 1062) {
@@ -87,7 +84,7 @@ public class AmbulanceDAO {
     // READ
     public Ambulance findById(String ambNo) throws SQLException {
         String sql = "SELECT amb_no, plate_no, unitname, basecode, basename, capacity, vehstat, regdate "
-                   + "FROM ambulances WHERE amb_no = ?";
+                   + "FROM v_ambulances WHERE amb_no = ?";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, ambNo);
@@ -97,10 +94,9 @@ public class AmbulanceDAO {
         }
     }
 
-    // Bases currently known from seeded/existing rows: {basecode, basename}
     public List<String[]> bases() throws SQLException {
         List<String[]> out = new ArrayList<>();
-        String sql = "SELECT basecode, MIN(basename) FROM ambulances GROUP BY basecode ORDER BY basecode";
+        String sql = "SELECT basecode, basename FROM bases ORDER BY basecode";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -116,7 +112,7 @@ public class AmbulanceDAO {
                                   String baseCode, VehicleStatus vehStat) throws SQLException {
         StringBuilder sql = new StringBuilder(
                 "SELECT amb_no, plate_no, unitname, basecode, basename, capacity, vehstat, regdate "
-              + "FROM ambulances WHERE 1=1");
+              + "FROM v_ambulances WHERE 1=1");
         List<Object> params = new ArrayList<>();
 
         if (ambNo != null && !ambNo.isBlank()) {
@@ -157,31 +153,29 @@ public class AmbulanceDAO {
         return out;
     }
 
-    // UPDATE with null-safe stale-write guard (<=>)
+    // UPDATE
     public boolean update(Ambulance updated, Ambulance original) throws SQLException {
-        String sql = "UPDATE ambulances SET plate_no=?, unitname=?, basecode=?, basename=?, "
+        String sql = "UPDATE ambulances SET plate_no=?, unitname=?, basecode=?, "
                    + "capacity=?, vehstat=?, regdate=? "
                    + "WHERE amb_no=? AND plate_no<=>? AND unitname<=>? AND basecode<=>? "
-                   + "AND basename<=>? AND capacity<=>? AND vehstat<=>? AND regdate<=>?";
+                   + "AND capacity<=>? AND vehstat<=>? AND regdate<=>?";
 
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             setNullableString(ps, 1, updated.getPlateNo());
             ps.setString(2, updated.getUnitName().trim());
             ps.setString(3, updated.getBaseCode().trim());
-            ps.setString(4, updated.getBaseName().trim());
-            ps.setInt(5, updated.getCapacity());
-            ps.setString(6, updated.getVehStat().getDatabaseValue());
-            ps.setObject(7, updated.getRegDate());
+            ps.setInt(4, updated.getCapacity());
+            ps.setString(5, updated.getVehStat().getDatabaseValue());
+            ps.setObject(6, updated.getRegDate());
 
-            ps.setString(8, updated.getAmbNo());
-            ps.setString(9, original.getPlateNo());
-            ps.setString(10, original.getUnitName());
-            ps.setString(11, original.getBaseCode());
-            ps.setString(12, original.getBaseName());
-            ps.setInt(13, original.getCapacity());
-            ps.setString(14, original.getVehStat().getDatabaseValue());
-            ps.setObject(15, original.getRegDate());
+            ps.setString(7, updated.getAmbNo());
+            ps.setString(8, original.getPlateNo());
+            ps.setString(9, original.getUnitName());
+            ps.setString(10, original.getBaseCode());
+            ps.setInt(11, original.getCapacity());
+            ps.setString(12, original.getVehStat().getDatabaseValue());
+            ps.setObject(13, original.getRegDate());
 
             return ps.executeUpdate() == 1;
         }

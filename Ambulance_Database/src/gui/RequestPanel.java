@@ -26,7 +26,7 @@ public class RequestPanel extends javax.swing.JPanel {
             new Object[]{"REQ_NO","KIND","RECEIVED","CALLER","TRANSPORT","PICKUP","DESTINATION","STATE"}, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         });
-        int[] w = {120, 90, 130, 150, 110, 220, 180, 90};
+        int[] w = {135, 105, 150, 140, 100, 170, 150, 110};
         for (int i = 0; i < w.length; i++)
             tblRequests.getColumnModel().getColumn(i).setPreferredWidth(w[i]);
     }
