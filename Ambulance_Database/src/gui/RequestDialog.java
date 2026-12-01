@@ -30,7 +30,7 @@ public class RequestDialog extends javax.swing.JDialog {
     public static boolean showDialog(java.awt.Component parent, Request existing) {
         java.awt.Window w = javax.swing.SwingUtilities.getWindowAncestor(parent);
         RequestDialog d = new RequestDialog(w instanceof java.awt.Frame ? (java.awt.Frame) w : null, true);
-        d.load(existing);
+        Theme.style(d.getContentPane());
         d.pack();
         d.setLocationRelativeTo(parent);
         d.setVisible(true);

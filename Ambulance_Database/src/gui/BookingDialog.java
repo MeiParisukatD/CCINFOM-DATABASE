@@ -42,7 +42,8 @@ public class BookingDialog extends javax.swing.JDialog {
         if (!d.load(oldBooking)) {
             return false;
         }
-        d.setSize(780, 620);
+        Theme.style(d.getContentPane());
+        d.setSize(Theme.scaled(780), Theme.scaled(620));
         d.setLocationRelativeTo(parent);
         d.setVisible(true);
         return d.saved;
