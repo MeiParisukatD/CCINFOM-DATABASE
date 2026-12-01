@@ -44,10 +44,6 @@ import model.Ambulance;
 import model.enums.DeploymentStatus;
 import model.enums.VehicleStatus;
 
-/**
- * Report 2: Ambulance Deployment Participation.
- * Built in code; colours and typography come from Theme.
- */
 public class ReportTwoPanel extends JPanel {
 
     private static final DateTimeFormatter TS_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -112,8 +108,6 @@ public class ReportTwoPanel extends JPanel {
         showIntro();
         Theme.style(this);
     }
-
-    // ---------- building the screen ----------
 
     private JPanel buildFilters() {
         JLabel lReg = small("Registered on/before");
@@ -279,8 +273,6 @@ public class ReportTwoPanel extends JPanel {
         sorter.addRowSorterListener(e -> refreshFooter());
     }
 
-    // ---------- running the report ----------
-
     private void showIntro() {
         vDates.setText("press Generate");
         vBasis.setText("deployment assignment timestamp");
@@ -386,8 +378,6 @@ public class ReportTwoPanel extends JPanel {
                 ? "  |  Sorted by the column you clicked (click again to reverse, once more to reset)"
                 : "  |  Sorted by attempts descending, then ambulance number"));
     }
-
-    // ---------- small helpers ----------
 
     private static JPanel stack(JComponent... rows) {
         JPanel p = new JPanel(new GridBagLayout());

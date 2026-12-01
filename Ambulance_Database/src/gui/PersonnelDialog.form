@@ -142,17 +142,6 @@
     <Component class="javax.swing.JTextField" name="txtLast">
     </Component>
     <Component class="javax.swing.JComboBox" name="cmbJob">
-      <Properties>
-        <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-          <StringArray count="5">
-            <StringItem index="0" value="RoadIncident"/>
-            <StringItem index="1" value="MedicalTransport"/>
-            <StringItem index="2" value="InjuryReport"/>
-            <StringItem index="3" value="Assistance"/>
-            <StringItem index="4" value="Other"/>
-          </StringArray>
-        </Property>
-      </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cmbJobActionPerformed"/>
       </Events>
@@ -212,17 +201,6 @@
       </Properties>
     </Component>
     <Component class="javax.swing.JComboBox" name="cmbAttnd">
-      <Properties>
-        <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-          <StringArray count="5">
-            <StringItem index="0" value="RoadIncident"/>
-            <StringItem index="1" value="MedicalTransport"/>
-            <StringItem index="2" value="InjuryReport"/>
-            <StringItem index="3" value="Assistance"/>
-            <StringItem index="4" value="Other"/>
-          </StringArray>
-        </Property>
-      </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cmbAttndActionPerformed"/>
       </Events>
@@ -233,17 +211,6 @@
     <Component class="javax.swing.JTextField" name="txtFirst">
     </Component>
     <Component class="javax.swing.JComboBox" name="cmbDrive">
-      <Properties>
-        <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-          <StringArray count="5">
-            <StringItem index="0" value="RoadIncident"/>
-            <StringItem index="1" value="MedicalTransport"/>
-            <StringItem index="2" value="InjuryReport"/>
-            <StringItem index="3" value="Assistance"/>
-            <StringItem index="4" value="Other"/>
-          </StringArray>
-        </Property>
-      </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cmbDriveActionPerformed"/>
       </Events>
@@ -252,17 +219,6 @@
       </AuxValues>
     </Component>
     <Component class="javax.swing.JComboBox" name="cmbBase">
-      <Properties>
-        <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-          <StringArray count="5">
-            <StringItem index="0" value="RoadIncident"/>
-            <StringItem index="1" value="MedicalTransport"/>
-            <StringItem index="2" value="InjuryReport"/>
-            <StringItem index="3" value="Assistance"/>
-            <StringItem index="4" value="Other"/>
-          </StringArray>
-        </Property>
-      </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cmbBaseActionPerformed"/>
       </Events>
@@ -276,17 +232,6 @@
       </Properties>
     </Component>
     <Component class="javax.swing.JComboBox" name="cmbStaff">
-      <Properties>
-        <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-          <StringArray count="5">
-            <StringItem index="0" value="RoadIncident"/>
-            <StringItem index="1" value="MedicalTransport"/>
-            <StringItem index="2" value="InjuryReport"/>
-            <StringItem index="3" value="Assistance"/>
-            <StringItem index="4" value="Other"/>
-          </StringArray>
-        </Property>
-      </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="cmbStaffActionPerformed"/>
       </Events>
@@ -296,7 +241,7 @@
     </Component>
     <Component class="javax.swing.JLabel" name="jLabel11">
       <Properties>
-        <Property name="text" type="java.lang.String" value="State"/>
+        <Property name="text" type="java.lang.String" value="Registered"/>
       </Properties>
     </Component>
     <Component class="javax.swing.JSpinner" name="spnReg">

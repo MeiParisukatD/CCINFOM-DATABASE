@@ -137,7 +137,6 @@ public class PersonnelDialog extends javax.swing.JDialog {
 
         lblPerNo.setText("(assigned on save)");
 
-        cmbJob.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "RoadIncident", "MedicalTransport", "InjuryReport", "Assistance", "Other" }));
         cmbJob.addActionListener(this::cmbJobActionPerformed);
 
         btnSave.setText("Save");
@@ -160,21 +159,17 @@ public class PersonnelDialog extends javax.swing.JDialog {
 
         jLabel9.setText("Base *");
 
-        cmbAttnd.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "RoadIncident", "MedicalTransport", "InjuryReport", "Assistance", "Other" }));
         cmbAttnd.addActionListener(this::cmbAttndActionPerformed);
 
-        cmbDrive.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "RoadIncident", "MedicalTransport", "InjuryReport", "Assistance", "Other" }));
         cmbDrive.addActionListener(this::cmbDriveActionPerformed);
 
-        cmbBase.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "RoadIncident", "MedicalTransport", "InjuryReport", "Assistance", "Other" }));
         cmbBase.addActionListener(this::cmbBaseActionPerformed);
 
         jLabel10.setText("State");
 
-        cmbStaff.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "RoadIncident", "MedicalTransport", "InjuryReport", "Assistance", "Other" }));
         cmbStaff.addActionListener(this::cmbStaffActionPerformed);
 
-        jLabel11.setText("State");
+        jLabel11.setText("Registered");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
