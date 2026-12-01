@@ -24,54 +24,67 @@ public class RequestDAO {
         }
     }
 
-    // CREATE
+    private void setNullableString(PreparedStatement ps, int idx, String val) throws SQLException {
+        if (val == null || val.isBlank()) {
+            ps.setNull(idx, Types.VARCHAR);
+        } else {
+            ps.setString(idx, val.trim());
+        }
+    }
+
+    private void setNullableTimestamp(PreparedStatement ps, int idx, LocalDateTime dt) throws SQLException {
+        if (dt == null) {
+            ps.setNull(idx, Types.TIMESTAMP);
+        } else {
+            ps.setTimestamp(idx, Timestamp.valueOf(dt));
+        }
+    }
+
+    // CREATE via stored procedures (sp_create_* manages its own transaction; do not wrap in outer tx)
     public boolean insert(Request r) throws SQLException {
         boolean scheduled = "Scheduled".equals(r.getReqType());
-        if (!scheduled && !"Emergency".equals(r.getReqType()))
+        if (!scheduled && !"Emergency".equals(r.getReqType())) {
             throw new SQLException("Request type must be Scheduled or Emergency.");
+        }
 
-        String sqlReq = "INSERT INTO requests (req_no, reqtype, received, caller, phone, patref, "
-                      + "pickup, dest, brgycode, reqstat, remarks) "
-                      + "VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-        String sqlSched = "INSERT INTO scheduled_requests (req_no, apptat, apptref) VALUES (?,?,?)";
-        String sqlEmerg = "INSERT INTO emergency_requests (req_no, incdtype, callref) VALUES (?,?,?)";
+        String callSql = scheduled
+                ? "{CALL sp_create_scheduled_request(?,?,?,?,?,?,?,?,?,?,?,?)}"
+                : "{CALL sp_create_emergency_request(?,?,?,?,?,?,?,?,?,?,?,?)}";
 
         for (int attempt = 1; attempt <= 5; attempt++) {
+            String allocatedReqNo;
             try (Connection c = DBConnection.getConnection()) {
-                c.setAutoCommit(false);
-                try {
-                    r.setReqNo(nextReqNo(c));
-                    try (PreparedStatement ps = c.prepareStatement(sqlReq)) {
-                        ps.setString(1, r.getReqNo());
-                        ps.setString(2, r.getReqType());
-                        ps.setTimestamp(3, Timestamp.valueOf(r.getReceived()));
-                        ps.setString(4, r.getCaller());
-                        ps.setString(5, r.getPhone());
-                        ps.setString(6, r.getPatRef());
-                        ps.setString(7, r.getPickup());
-                        ps.setString(8, r.getDest());
-                        ps.setString(9, r.getBrgyCode());
-                        ps.setString(10, r.getReqStat());
-                        ps.setString(11, r.getRemarks());
-                        ps.executeUpdate();
-                    }
-                    try (PreparedStatement ps = c.prepareStatement(scheduled ? sqlSched : sqlEmerg)) {
-                        ps.setString(1, r.getReqNo());
-                        if (scheduled) {
-                            ps.setTimestamp(2, Timestamp.valueOf(r.getApptAt()));
-                            ps.setString(3, r.getApptRef());
-                        } else {
-                            ps.setString(2, r.getIncdType());
-                            ps.setString(3, r.getCallRef());
-                        }
-                        ps.executeUpdate();
-                    }
-                    c.commit();
-                    return true;
-                } catch (SQLException e) {
-                    c.rollback();
-                    // 1062 = duplicate key: another user took this number a moment ago, so try the next one
-                    if (e.getErrorCode() != 1062) throw e;
+                allocatedReqNo = nextReqNo(c);
+            }
+            r.setReqNo(allocatedReqNo);
+
+            try (Connection c = DBConnection.getConnection();
+                 CallableStatement cs = c.prepareCall(callSql)) {
+                cs.setString(1, r.getReqNo().trim());
+                cs.setTimestamp(2, Timestamp.valueOf(r.getReceived()));
+                cs.setString(3, r.getCaller().trim());
+                setNullableString(cs, 4, r.getPhone());
+                cs.setString(5, r.getPatRef().trim());
+                cs.setString(6, r.getPickup().trim());
+                setNullableString(cs, 7, r.getDest());
+                cs.setString(8, r.getBrgyCode().trim());
+                setNullableString(cs, 9, r.getReqStat());
+                setNullableString(cs, 10, r.getRemarks());
+
+                if (scheduled) {
+                    setNullableTimestamp(cs, 11, r.getApptAt());
+                    setNullableString(cs, 12, r.getApptRef());
+                } else {
+                    setNullableString(cs, 11, r.getIncdType());
+                    setNullableString(cs, 12, r.getCallRef());
+                }
+
+                cs.execute();
+                return true;
+            } catch (SQLException e) {
+                // 1062 = duplicate key: another user took this number a moment ago, so try the next one
+                if (e.getErrorCode() != 1062) {
+                    throw e;
                 }
             }
         }
@@ -178,34 +191,68 @@ public class RequestDAO {
         return out;
     }
 
-    // UPDATE
+    // UPDATE (subtype fields live in scheduled_requests / emergency_requests)
     public boolean update(Request r, Request original) throws SQLException {
         String sql = "UPDATE requests SET caller=?, phone=?, patref=?, pickup=?, dest=?, "
                    + "brgycode=?, reqstat=?, remarks=? "
                    + "WHERE req_no=? AND caller<=>? AND phone<=>? AND patref<=>? AND pickup<=>? "
                    + "AND dest<=>? AND brgycode<=>? AND reqstat<=>? AND remarks<=>?";
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-            // new values
-            ps.setString(1, r.getCaller());
-            ps.setString(2, r.getPhone());
-            ps.setString(3, r.getPatRef());
-            ps.setString(4, r.getPickup());
-            ps.setString(5, r.getDest());
-            ps.setString(6, r.getBrgyCode());
-            ps.setString(7, r.getReqStat());
-            ps.setString(8, r.getRemarks());
-            // which record
-            ps.setString(9, r.getReqNo());
-            ps.setString(10, original.getCaller());
-            ps.setString(11, original.getPhone());
-            ps.setString(12, original.getPatRef());
-            ps.setString(13, original.getPickup());
-            ps.setString(14, original.getDest());
-            ps.setString(15, original.getBrgyCode());
-            ps.setString(16, original.getReqStat());
-            ps.setString(17, original.getRemarks());
-            return ps.executeUpdate() == 1;
+        try (Connection c = DBConnection.getConnection()) {
+            c.setAutoCommit(false);
+            try {
+                boolean updated;
+                try (PreparedStatement ps = c.prepareStatement(sql)) {
+                    ps.setString(1, r.getCaller());
+                    ps.setString(2, r.getPhone());
+                    ps.setString(3, r.getPatRef());
+                    ps.setString(4, r.getPickup());
+                    ps.setString(5, r.getDest());
+                    ps.setString(6, r.getBrgyCode());
+                    ps.setString(7, r.getReqStat());
+                    ps.setString(8, r.getRemarks());
+
+                    ps.setString(9, r.getReqNo());
+                    ps.setString(10, original.getCaller());
+                    ps.setString(11, original.getPhone());
+                    ps.setString(12, original.getPatRef());
+                    ps.setString(13, original.getPickup());
+                    ps.setString(14, original.getDest());
+                    ps.setString(15, original.getBrgyCode());
+                    ps.setString(16, original.getReqStat());
+                    ps.setString(17, original.getRemarks());
+                    updated = ps.executeUpdate() == 1;
+                }
+
+                if (!updated) {
+                    c.rollback();
+                    return false;
+                }
+
+                if ("Scheduled".equals(r.getReqType()) && r.getApptAt() != null && r.getApptRef() != null) {
+                    try (PreparedStatement ps = c.prepareStatement(
+                            "UPDATE scheduled_requests SET apptat=?, apptref=? WHERE req_no=?")) {
+                        ps.setTimestamp(1, Timestamp.valueOf(r.getApptAt()));
+                        ps.setString(2, r.getApptRef().trim());
+                        ps.setString(3, r.getReqNo());
+                        ps.executeUpdate();
+                    }
+
+                } else if ("Emergency".equals(r.getReqType()) && r.getIncdType() != null && r.getCallRef() != null) {
+                    try (PreparedStatement ps = c.prepareStatement(
+                            "UPDATE emergency_requests SET incdtype=?, callref=? WHERE req_no=?")) {
+                        ps.setString(1, r.getIncdType().trim());
+                        ps.setString(2, r.getCallRef().trim());
+                        ps.setString(3, r.getReqNo());
+                        ps.executeUpdate();
+                    }
+                }
+
+                c.commit();
+                return true;
+            } catch (SQLException e) {
+                c.rollback();
+                throw e;
+            }
         }
     }
 

@@ -30,7 +30,7 @@ public class DeploymentDAO {
      */
     private String nextDepNo(Connection c) throws SQLException {
         String sql = "SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX(dep_no, '-', -1) AS UNSIGNED)), 0) "
-                + "FROM deployments"
+                + "FROM deployments "
                 + "WHERE dep_no REGEXP '^DP-[0-9]{4}-[0-9]{5}$' "
                 + "AND CAST(SUBSTRING_INDEX(dep_no, '-', -1) AS UNSIGNED) < 90000";
 
@@ -132,7 +132,7 @@ public class DeploymentDAO {
                         d.setDepNo(nextDepNo(c));
                     }
 
-                    // 6. Execute Insert
+                    // 6. Execute Insert (trg_deployments_bi also blocks incomplete/orphan requests)
                     try (PreparedStatement ps = c.prepareStatement(insertSql)) {
                         ps.setString(1, d.getDepNo().trim());
                         ps.setString(2, d.getReqNo().trim());
@@ -166,10 +166,13 @@ public class DeploymentDAO {
     }
 
     private String checkRequestEligibility(Connection c, String reqNo) throws SQLException {
-        String sql = "SELECT reqtype"
-                + "FROM requests"
-                + "WHERE req_no = ?"
-                + "AND reqstat IN ('Pending', 'Accepted', 'InService')";
+        String sql = "SELECT r.reqtype "
+                   + "FROM requests r "
+                   + "LEFT JOIN scheduled_requests s ON r.reqtype = 'Scheduled' AND s.req_no = r.req_no "
+                   + "LEFT JOIN emergency_requests e ON r.reqtype = 'Emergency' AND e.req_no = r.req_no "
+                   + "WHERE r.req_no = ? "
+                   + "AND r.reqstat IN ('Pending', 'Accepted', 'InService') "
+                   + "AND (s.req_no IS NOT NULL OR e.req_no IS NOT NULL)";
         try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, reqNo);
             try (ResultSet rs = ps.executeQuery()) {
@@ -179,10 +182,10 @@ public class DeploymentDAO {
     }
 
     private boolean hasActiveDeployment(Connection c, String reqNo) throws SQLException {
-        String sql = "SELECT COUNT(*)"
-                + "FROM deployments"
-                + "WHERE req_no = ?"
-                + "AND depstat NOT IN ('Completed', 'Aborted')";
+        String sql = "SELECT COUNT(*) "
+                   + "FROM deployments "
+                   + "WHERE req_no = ? "
+                   + "AND depstat NOT IN ('Completed', 'Aborted')";
         try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, reqNo);
             try (ResultSet rs = ps.executeQuery()) {
@@ -193,14 +196,15 @@ public class DeploymentDAO {
     }
 
     private void validateAndUpdateReservation(Connection c, String resNo, String reqNo, String ambNo) throws SQLException {
-        String sql = "SELECT req_no, amb_no, resstat"
-                + "FROM reservations"
-                + "WHERE res_no = ?";
+        String sql = "SELECT r.req_no, r.amb_no, r.resstat "
+                   + "FROM reservations r "
+                   + "JOIN scheduled_requests s ON s.req_no = r.req_no "
+                   + "WHERE r.res_no = ?";
         try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, resNo);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) {
-                    throw new SQLException("Linked reservation " + resNo + " does not exist.");
+                    throw new SQLException("Linked reservation " + resNo + " does not exist or is not for a Scheduled request.");
                 }
                 if (!rs.getString("req_no").equalsIgnoreCase(reqNo)) {
                     throw new SQLException("Reservation " + resNo + " belongs to request " + rs.getString("req_no") + ", not " + reqNo);
@@ -225,8 +229,8 @@ public class DeploymentDAO {
      */
     public Deployment findById(String depNo) throws SQLException {
         String sql = "SELECT dep_no, req_no, res_no, amb_no, assigned, planend, departat, arriveat, destat, clearat, depstat, endnote "
-                   + "FROM deployments"
-                + "WHERE dep_no = ?";
+                   + "FROM deployments "
+                   + "WHERE dep_no = ?";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, depNo);
@@ -309,12 +313,12 @@ public class DeploymentDAO {
      */
     public boolean updateMilestones(Deployment updated, Deployment original) throws SQLException {
         String sql = "UPDATE deployments SET departat=?, arriveat=?, destat=?, clearat=?, depstat=?, endnote=? "
-                + "WHERE dep_no=?"
-                + "AND departat<=>?"
-                + "AND arriveat<=>?"
-                + "AND destat<=>?"
+                + "WHERE dep_no=? "
+                + "AND departat<=>? "
+                + "AND arriveat<=>? "
+                + "AND destat<=>? "
                 + "AND clearat<=>? "
-                + "AND depstat<=>?"
+                + "AND depstat<=>? "
                 + "AND endnote<=>?";
 
         try (Connection c = DBConnection.getConnection();
@@ -342,9 +346,9 @@ public class DeploymentDAO {
      * Counts dependent crew records.
      */
     public int countCrewDependents(String depNo) throws SQLException {
-        String sql = "SELECT COUNT(*)"
-                + "FROM crew"
-                + "WHERE dep_no=?";
+        String sql = "SELECT COUNT(*) "
+                   + "FROM crew "
+                   + "WHERE dep_no=?";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, depNo);
@@ -360,8 +364,8 @@ public class DeploymentDAO {
      * Permitted ONLY for verified erroneous entries without valid movement or crew history.
      */
     public boolean delete(String depNo) throws SQLException {
-        String sql = "DELETE FROM deployments"
-                + "WHERE dep_no=?";
+        String sql = "DELETE FROM deployments "
+                   + "WHERE dep_no=?";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, depNo);

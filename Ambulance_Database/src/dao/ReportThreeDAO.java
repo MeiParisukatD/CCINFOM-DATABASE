@@ -57,12 +57,13 @@ public class ReportThreeDAO {
         }
 
         StringBuilder sql = new StringBuilder(
-                "SELECT p.per_no, p.lastname, p.frstname, p.jobrole, p.basecode, p.basename, p.staffst, "
+                "SELECT p.per_no, p.lastname, p.frstname, p.jobrole, p.basecode, b.basename, p.staffst, "
               + "       COUNT(c.dep_no) AS assignment_count, "
               + "       COUNT(DISTINCT d.req_no) AS distinct_req_count, "
               + "       MIN(c.assigned) AS first_assigned, "
               + "       MAX(c.assigned) AS last_assigned "
               + "FROM personnel p "
+              + "LEFT JOIN bases b ON b.basecode = p.basecode "
               + "LEFT JOIN crew c ON c.per_no = p.per_no "
               + "  AND c.assigned >= ? AND c.assigned < ?");
 
@@ -96,7 +97,7 @@ public class ReportThreeDAO {
             params.add(staffStat.getDatabaseValue());
         }
 
-        sql.append(" GROUP BY p.per_no, p.lastname, p.frstname, p.jobrole, p.basecode, p.basename, p.staffst "
+        sql.append(" GROUP BY p.per_no, p.lastname, p.frstname, p.jobrole, p.basecode, b.basename, p.staffst "
                  + "HAVING COUNT(c.dep_no) >= ? "
                  + "ORDER BY assignment_count DESC, p.per_no");
         params.add(minAssignmentCount);

@@ -56,7 +56,7 @@ public class CrewDAO {
      * Enforces all staffing eligibility and conflict rules.
      */
     public boolean insert(Crew crew) throws SQLException {
-        String sql = "INSERT INTO crew (dep_no, per_no, role, assigned, remarks)"
+        String sql = "INSERT INTO crew (dep_no, per_no, role, assigned, remarks) "
                 + "VALUES (?,?,?,?,?)";
 
         try (Connection c = DBConnection.getConnection()) {
@@ -96,8 +96,8 @@ public class CrewDAO {
     }
 
     private LocalDateTime[] getDeploymentInterval(Connection c, String depNo) throws SQLException {
-        String sql = "SELECT assigned, planend"
-                + "FROM deployments"
+        String sql = "SELECT assigned, planend "
+                + "FROM deployments "
                 + "WHERE dep_no = ?";
         try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, depNo);
@@ -114,7 +114,7 @@ public class CrewDAO {
     }
 
     private void validatePersonnelEligibility(Connection c, String perNo, CrewRole role) throws SQLException {
-        String sql = "SELECT candrive, canattnd, staffst FROM personnel"
+        String sql = "SELECT candrive, canattnd, staffst FROM personnel "
                 + "WHERE per_no = ?";
         try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, perNo);
@@ -138,9 +138,9 @@ public class CrewDAO {
     }
 
     private boolean isPersonInDeployment(Connection c, String depNo, String perNo) throws SQLException {
-        String sql = "SELECT COUNT(*)"
-                + "FROM crew"
-                + "WHERE dep_no = ?"
+        String sql = "SELECT COUNT(*) "
+                + "FROM crew "
+                + "WHERE dep_no = ? "
                 + "AND per_no = ?";
         try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, depNo);
@@ -198,7 +198,7 @@ public class CrewDAO {
     public List<Crew> findByDeployment(String depNo) throws SQLException {
         String sql = "SELECT c.dep_no, c.per_no, c.role, c.assigned, c.remarks, p.lastname, p.frstname "
                 + "FROM crew c JOIN personnel p ON c.per_no = p.per_no "
-                + "WHERE c.dep_no = ?"
+                + "WHERE c.dep_no = ? "
                 + "ORDER BY c.role ASC, c.per_no ASC";
 
         List<Crew> out = new ArrayList<>();
@@ -218,10 +218,10 @@ public class CrewDAO {
      * UPDATE Crew assignment with null-safe stale-write guard (<=>).
      */
     public boolean update(Crew updated, Crew original) throws SQLException {
-        String sql = "UPDATE crew SET role=?, remarks=?"
-                + "WHERE dep_no=?"
-                + "AND per_no=?"
-                + "AND role<=>?"
+        String sql = "UPDATE crew SET role=?, remarks=? "
+                + "WHERE dep_no=? "
+                + "AND per_no=? "
+                + "AND role<=>? "
                 + "AND remarks<=>?";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -241,9 +241,9 @@ public class CrewDAO {
      * REMOVE Crew assignment.
      */
     public boolean delete(String depNo, String perNo) throws SQLException {
-        String sql = "DELETE"
-                + "FROM crew"
-                + "WHERE dep_no=?"
+        String sql = "DELETE "
+                + "FROM crew "
+                + "WHERE dep_no=? "
                 + "AND per_no=?";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {

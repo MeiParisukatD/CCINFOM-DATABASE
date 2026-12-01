@@ -179,4 +179,3 @@ JOIN bases b ON b.basecode = p.basecode;
 SELECT COUNT(*) AS requests_via_view FROM v_requests;        -- 843 on the seed data
 SELECT COUNT(*) AS ambulances_via_view FROM v_ambulances;    -- 10
 SELECT COUNT(*) AS personnel_via_view FROM v_personnel;      -- 38
-

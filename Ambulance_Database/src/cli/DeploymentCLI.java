@@ -247,7 +247,7 @@ public class DeploymentCLI {
         }
     }
 
-    // GUIDED HELPERS
+    // HELPERS
     private String ask(String label) {
         String s;
         do {
