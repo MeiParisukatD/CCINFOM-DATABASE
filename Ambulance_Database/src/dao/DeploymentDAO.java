@@ -225,7 +225,7 @@ public class DeploymentDAO {
      */
     public Deployment findById(String depNo) throws SQLException {
         String sql = "SELECT dep_no, req_no, res_no, amb_no, assigned, planend, departat, arriveat, destat, clearat, depstat, endnote "
-                   + "FROM deployments"
+                + "FROM deployments "
                 + "WHERE dep_no = ?";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -309,13 +309,13 @@ public class DeploymentDAO {
      */
     public boolean updateMilestones(Deployment updated, Deployment original) throws SQLException {
         String sql = "UPDATE deployments SET departat=?, arriveat=?, destat=?, clearat=?, depstat=?, endnote=? "
-                + "WHERE dep_no=?"
-                + "AND departat<=>?"
-                + "AND arriveat<=>?"
-                + "AND destat<=>?"
+                + "WHERE dep_no=? "
+                + "AND departat<=>? "
+                + "AND arriveat<=>? "
+                + "AND destat<=>? "
                 + "AND clearat<=>? "
-                + "AND depstat<=>?"
-                + "AND endnote<=>?";
+                + "AND depstat<=>? "
+                + "AND endnote<=>? ";
 
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -342,8 +342,8 @@ public class DeploymentDAO {
      * Counts dependent crew records.
      */
     public int countCrewDependents(String depNo) throws SQLException {
-        String sql = "SELECT COUNT(*)"
-                + "FROM crew"
+        String sql = "SELECT COUNT(*) "
+                + "FROM crew "
                 + "WHERE dep_no=?";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
@@ -360,7 +360,7 @@ public class DeploymentDAO {
      * Permitted ONLY for verified erroneous entries without valid movement or crew history.
      */
     public boolean delete(String depNo) throws SQLException {
-        String sql = "DELETE FROM deployments"
+        String sql = "DELETE FROM deployments "
                 + "WHERE dep_no=?";
         try (Connection c = DBConnection.getConnection();
              PreparedStatement ps = c.prepareStatement(sql)) {
